@@ -95,10 +95,19 @@ export async function syncSessionCompany(forceId = null) {
     const res = await apiFetch('/api/session');
     store.activeCompanyId = res.company_id || 'c001';
   }
-  const [coRes, reqRes] = await Promise.all([
-    apiFetch(`/api/companies/${encodeURIComponent(store.activeCompanyId)}`),
-    apiFetch(`/api/requests?companyId=${encodeURIComponent(store.activeCompanyId)}&box=in`)
-  ]);
+  let coRes;
+  try {
+    coRes = await apiFetch(`/api/companies/${encodeURIComponent(store.activeCompanyId)}`);
+  } catch (err) {
+    if (err.status === 404 && store.activeCompanyId !== 'c001') {
+      const res = await apiFetch('/api/session', { method: 'POST', body: { company_id: 'c001' } });
+      store.activeCompanyId = res.company_id;
+      coRes = await apiFetch('/api/companies/c001');
+    } else {
+      throw err;
+    }
+  }
+  const reqRes = await apiFetch(`/api/requests?companyId=${encodeURIComponent(store.activeCompanyId)}&box=in`);
   store.activeCompany = coRes.company;
   store.unreadInboxCount = (reqRes.items || []).filter((r) => r.status === 'requested').length;
   return store.activeCompany;

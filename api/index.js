@@ -5,36 +5,20 @@ import { ensureSeededOnBoot } from '../server/data/seed.js';
 const app = createApp();
 let initPromise = null;
 
-async function ensureReady() {
-  if (isDBConnected()) return;
+async function tryConnectMongo() {
+  if (isDBConnected() || !process.env.MONGODB_URI) return;
   if (!initPromise) {
     initPromise = (async () => {
-      await connectDB();
+      await connectDB(process.env.MONGODB_URI);
       await ensureSeededOnBoot();
     })().catch((err) => {
-      initPromise = null;
-      throw err;
+      console.warn('MongoDB connection unavailable on Vercel; using in-memory fallback:', err.message);
     });
   }
   await initPromise;
 }
 
 export default async function handler(req, res) {
-  const url = req.url || '';
-  const isProbe = url.startsWith('/api/health') || url.startsWith('/api/docs');
-  try {
-    if (!isProbe) {
-      await ensureReady();
-    } else if (process.env.MONGODB_URI) {
-      await ensureReady().catch(() => {});
-    }
-  } catch (err) {
-    return res.status(503).json({
-      error: {
-        code: 'DATABASE_UNAVAILABLE',
-        message: err.message
-      }
-    });
-  }
+  await tryConnectMongo();
   return app(req, res);
 }

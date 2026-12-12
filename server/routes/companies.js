@@ -1,9 +1,16 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { Company, computeSizeBand } from '../models/Company.js';
+import { computeSizeBand } from '../models/Company.js';
 import { normaliseCompanyDoc } from '../data/seed.js';
 import { computeTrustScore } from '../services/trust.js';
 import { parseIntakeRules } from '../services/parser.js';
+import {
+  countCompanies,
+  getCompanyById,
+  getCompanyByNameCi,
+  listCompanies,
+  upsertCompany
+} from '../services/repo.js';
 
 const router = Router();
 
@@ -65,22 +72,19 @@ router.get('/', async (req, res, next) => {
       limit = '20'
     } = req.query;
 
-    const filter = {};
-    if (state) filter.state = new RegExp(`^${String(state).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
-    if (city) filter.city = new RegExp(`^${String(city).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
-    if (industry) filter.industry = new RegExp(`^${String(industry).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
-    if (size_band) filter.size_band = String(size_band);
-    if (verified_only === 'true') filter.registration_verified = true;
-
     const certList = String(certifications || '')
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean);
-    if (certList.length > 0) {
-      filter.certifications = { $all: certList };
-    }
 
-    let docs = await Company.find(filter).sort({ id: 1 }).lean();
+    let docs = await listCompanies({
+      state: state ? String(state) : '',
+      city: city ? String(city) : '',
+      industry: industry ? String(industry) : '',
+      size_band: size_band ? String(size_band) : '',
+      verified_only: verified_only === 'true',
+      certifications: certList
+    });
 
     if (q && String(q).trim()) {
       const qStr = String(q).trim();
@@ -155,7 +159,7 @@ router.get('/', async (req, res, next) => {
 
 router.get('/:id', async (req, res, next) => {
   try {
-    const company = await Company.findOne({ id: req.params.id }).lean();
+    const company = await getCompanyById(req.params.id);
     if (!company) {
       return res.status(404).json({
         error: { code: 'COMPANY_NOT_FOUND', message: `Company "${req.params.id}" not found.` }
@@ -189,17 +193,16 @@ router.post('/', async (req, res, next) => {
     let isUpdate = false;
 
     if (!id) {
-      // Check if an existing company matches exact name (e.g. Sharma Foods demo re-onboarding) or create new id
-      const existingByName = await Company.findOne({ name: new RegExp(`^${input.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') }).lean();
+      const existingByName = await getCompanyByNameCi(input.name);
       if (existingByName && existingByName.id === 'c001') {
         id = 'c001';
         isUpdate = true;
       } else {
-        const count = await Company.countDocuments();
+        const count = await countCompanies();
         id = `c${String(count + 101).padStart(3, '0')}_${Date.now().toString(36).slice(-4)}`;
       }
     } else {
-      const existing = await Company.findOne({ id }).lean();
+      const existing = await getCompanyById(id);
       if (existing) isUpdate = true;
     }
 
@@ -214,11 +217,7 @@ router.post('/', async (req, res, next) => {
       { synthetic: true }
     );
 
-    const saved = await Company.findOneAndUpdate(
-      { id },
-      { $set: normalised },
-      { new: true, upsert: true }
-    ).lean();
+    const saved = await upsertCompany(id, normalised);
 
     res.cookie('dealflow_company', saved.id, {
       httpOnly: false,
@@ -239,7 +238,7 @@ router.post('/', async (req, res, next) => {
 
 router.put('/:id', async (req, res, next) => {
   try {
-    const existing = await Company.findOne({ id: req.params.id }).lean();
+    const existing = await getCompanyById(req.params.id);
     if (!existing) {
       return res.status(404).json({
         error: { code: 'COMPANY_NOT_FOUND', message: `Company "${req.params.id}" not found.` }
@@ -264,12 +263,7 @@ router.put('/:id', async (req, res, next) => {
       certifications: parsed.data.certifications ?? existing.certifications
     };
     const normalised = normaliseCompanyDoc(merged, { source: existing.source, synthetic: true });
-
-    const updated = await Company.findOneAndUpdate(
-      { id: existing.id },
-      { $set: normalised },
-      { new: true }
-    ).lean();
+    const updated = await upsertCompany(existing.id, normalised);
 
     res.json({
       company: {

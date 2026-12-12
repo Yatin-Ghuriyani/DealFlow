@@ -1,7 +1,12 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { DealRequest } from '../models/Request.js';
-import { Company } from '../models/Company.js';
+import {
+  createRequest,
+  getCompaniesByIds,
+  getCompanyById,
+  listRequests,
+  updateRequestStatus
+} from '../services/repo.js';
 
 const router = Router();
 
@@ -24,18 +29,13 @@ const PatchRequestSchema = z.object({
 router.get('/', async (req, res, next) => {
   try {
     const { companyId = '', box = 'all' } = req.query;
-    const filter = {};
-    if (companyId) {
-      if (box === 'in') filter.to_company = String(companyId);
-      else if (box === 'out') filter.from_company = String(companyId);
-      else filter.$or = [{ from_company: String(companyId) }, { to_company: String(companyId) }];
-    }
+    const rows = await listRequests({
+      companyId: String(companyId || ''),
+      box: String(box || 'all')
+    });
 
-    const rows = await DealRequest.find(filter).sort({ created_at: -1 }).lean();
     const ids = [...new Set(rows.flatMap((r) => [r.from_company, r.to_company]))];
-    const companies = await Company.find({ id: { $in: ids } })
-      .select('id name city state industry certifications registration_verified')
-      .lean();
+    const companies = await getCompaniesByIds(ids);
     const map = new Map(companies.map((c) => [c.id, c]));
 
     const enriched = rows.map((r) => ({
@@ -70,8 +70,8 @@ router.post('/', async (req, res, next) => {
     }
 
     const [fromCo, toCo] = await Promise.all([
-      Company.findOne({ id: data.from_company }).lean(),
-      Company.findOne({ id: data.to_company }).lean()
+      getCompanyById(data.from_company),
+      getCompanyById(data.to_company)
     ]);
 
     if (!fromCo || !toCo) {
@@ -81,7 +81,7 @@ router.post('/', async (req, res, next) => {
     }
 
     const id = `req_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
-    const created = await DealRequest.create({
+    const created = await createRequest({
       id,
       from_company: data.from_company,
       to_company: data.to_company,
@@ -103,7 +103,7 @@ router.post('/', async (req, res, next) => {
 
     res.status(201).json({
       request: {
-        ...created.toObject(),
+        ...created,
         from_company_info: { id: fromCo.id, name: fromCo.name, city: fromCo.city, state: fromCo.state, industry: fromCo.industry },
         to_company_info: { id: toCo.id, name: toCo.name, city: toCo.city, state: toCo.state, industry: toCo.industry }
       }
@@ -125,23 +125,14 @@ router.patch('/:id', async (req, res, next) => {
       });
     }
 
-    const existing = await DealRequest.findOne({ id: req.params.id });
-    if (!existing) {
+    const updated = await updateRequestStatus(req.params.id, parsed.data);
+    if (!updated) {
       return res.status(404).json({
         error: { code: 'REQUEST_NOT_FOUND', message: `Request "${req.params.id}" not found.` }
       });
     }
 
-    existing.status = parsed.data.status;
-    existing.timeline.push({
-      at: new Date(),
-      status: parsed.data.status,
-      note: parsed.data.note || `Moved to ${parsed.data.status.replace('_', ' ')}`,
-      actor_company: parsed.data.actor_company || ''
-    });
-    await existing.save();
-
-    res.json({ request: existing.toObject() });
+    res.json({ request: updated });
   } catch (err) {
     next(err);
   }

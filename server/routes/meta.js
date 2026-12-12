@@ -1,9 +1,6 @@
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
-import { Company } from '../models/Company.js';
-import { DealRequest } from '../models/Request.js';
-import { EvalRun } from '../models/EvalRun.js';
 import { config } from '../config.js';
 import { isDBConnected } from '../db.js';
 import { seedDatabase } from '../data/seed.js';
@@ -11,6 +8,18 @@ import { computeTrustScore } from '../services/trust.js';
 import { generateIntro } from '../services/intro.js';
 import { runEvaluationSuite } from '../services/evaluation.js';
 import { matchCompany } from '../services/matcher.js';
+import {
+  countCompanies,
+  countRequests,
+  getAllCompanies,
+  getCompaniesByIds,
+  getCompanyById,
+  getLatestEvalRun,
+  getStorageMode,
+  listRequests,
+  resetMemoryDemo,
+  saveEvalRun
+} from '../services/repo.js';
 
 const router = Router();
 
@@ -24,17 +33,11 @@ const llmLimiter = rateLimit({
 
 router.get('/health', async (req, res) => {
   const dbUp = isDBConnected();
-  let companyCount = 0;
-  let requestCount = 0;
-  if (dbUp) {
-    [companyCount, requestCount] = await Promise.all([
-      Company.countDocuments(),
-      DealRequest.countDocuments()
-    ]);
-  }
-  res.status(dbUp ? 200 : 503).json({
-    status: dbUp ? 'ok' : 'degraded',
-    database: dbUp ? 'connected' : 'disconnected',
+  const [companyCount, requestCount] = await Promise.all([countCompanies(), countRequests()]);
+  res.status(200).json({
+    status: 'ok',
+    database: dbUp ? 'connected' : 'in-memory-fallback',
+    storage_mode: getStorageMode(),
     companies: companyCount,
     requests: requestCount,
     llm_configured: Boolean(config.llmApiKey),
@@ -44,15 +47,16 @@ router.get('/health', async (req, res) => {
 
 router.get('/meta', async (req, res, next) => {
   try {
-    const companies = await Company.find({}).lean();
+    const companies = await getAllCompanies();
     const totalNeeds = companies.reduce((acc, c) => acc + (c.needs?.length || 0), 0);
     const totalOffers = companies.reduce((acc, c) => acc + (c.offers?.length || 0), 0);
-    const latestEval = await EvalRun.findOne({}).sort({ ran_at: -1 }).lean();
+    const latestEval = await getLatestEvalRun();
 
     res.json({
       product: config.appName,
       version: config.version,
       team: 'TS_Tech',
+      storage_mode: getStorageMode(),
       counts: {
         companies: companies.length,
         needs: totalNeeds,
@@ -70,18 +74,18 @@ router.get('/meta', async (req, res, next) => {
         'Connection requests with editable generated intros & Kanban deal pipeline'
       ],
       mocked_parts: [
-        'Authentication (session cookie company switcher, Demo mode)',
+        'Authentication (session cookie company switcher on /login, Demo mode)',
         'Company registry verification (simulated check)',
         'Response rate & reply hours (synthetic data)',
         'Payments, invoices & plan upgrades (mocked checkout)',
-        'Email delivery (requests stored in MongoDB without outbound email)',
+        'Email delivery (requests stored in-app without outbound email)',
         'All company records (100% synthetic)'
       ],
       last_eval: latestEval
         ? { ran_at: latestEval.ran_at, metrics: latestEval.metrics }
         : null,
       pages: [
-        '/', '/start', '/dashboard', '/matches', '/explore', '/company/:id',
+        '/', '/login', '/start', '/dashboard', '/matches', '/explore', '/company/:id',
         '/requests', '/pipeline', '/pricing', '/evaluation', '/about', '/judging', '/api-docs'
       ]
     });
@@ -99,7 +103,7 @@ router.get('/session', async (req, res) => {
 
 router.post('/session', async (req, res) => {
   const companyId = String(req.body?.company_id || 'c001');
-  const exists = await Company.findOne({ id: companyId }).select('id name city state').lean();
+  const exists = await getCompanyById(companyId);
   if (!exists) {
     return res.status(404).json({ error: { code: 'COMPANY_NOT_FOUND', message: `Company "${companyId}" not found.` } });
   }
@@ -108,12 +112,15 @@ router.post('/session', async (req, res) => {
     sameSite: 'lax',
     maxAge: 7 * 24 * 60 * 60 * 1000
   });
-  res.json({ company_id: companyId, company: exists });
+  res.json({
+    company_id: companyId,
+    company: { id: exists.id, name: exists.name, city: exists.city, state: exists.state }
+  });
 });
 
 router.get('/trust/:companyId', async (req, res, next) => {
   try {
-    const company = await Company.findOne({ id: req.params.companyId }).lean();
+    const company = await getCompanyById(req.params.companyId);
     if (!company) {
       return res.status(404).json({ error: { code: 'COMPANY_NOT_FOUND', message: 'Company not found.' } });
     }
@@ -126,16 +133,10 @@ router.get('/trust/:companyId', async (req, res, next) => {
 router.get('/pipeline/:companyId', async (req, res, next) => {
   try {
     const { companyId } = req.params;
-    const rows = await DealRequest.find({
-      $or: [{ from_company: companyId }, { to_company: companyId }]
-    })
-      .sort({ updated_at: -1 })
-      .lean();
+    const rows = await listRequests({ companyId, box: 'all' });
 
     const ids = [...new Set(rows.flatMap((r) => [r.from_company, r.to_company]))];
-    const companies = await Company.find({ id: { $in: ids } })
-      .select('id name city state industry')
-      .lean();
+    const companies = await getCompaniesByIds(ids);
     const map = new Map(companies.map((c) => [c.id, c]));
 
     const enriched = rows.map((r) => ({
@@ -191,7 +192,7 @@ router.post('/intro', llmLimiter, async (req, res, next) => {
     }
 
     const { from_company_id, to_company_id, direction, item_id, polish_with_ai, existing_draft } = parsed.data;
-    const allCompanies = await Company.find({}).lean();
+    const allCompanies = await getAllCompanies();
     const fromCompany = allCompanies.find((c) => c.id === from_company_id);
     const toCompany = allCompanies.find((c) => c.id === to_company_id);
     if (!fromCompany || !toCompany) {
@@ -221,9 +222,9 @@ router.post('/intro', llmLimiter, async (req, res, next) => {
 
 router.post('/eval/run', async (req, res, next) => {
   try {
-    const companies = await Company.find({}).lean();
+    const companies = await getAllCompanies();
     const result = runEvaluationSuite(companies);
-    await EvalRun.create(result);
+    await saveEvalRun(result);
     res.json({ evaluation: result });
   } catch (err) {
     next(err);
@@ -232,12 +233,11 @@ router.post('/eval/run', async (req, res, next) => {
 
 router.get('/eval/latest', async (req, res, next) => {
   try {
-    let latest = await EvalRun.findOne({}).sort({ ran_at: -1 }).lean();
+    let latest = await getLatestEvalRun();
     if (!latest) {
-      const companies = await Company.find({}).lean();
+      const companies = await getAllCompanies();
       const result = runEvaluationSuite(companies);
-      const doc = await EvalRun.create(result);
-      latest = doc.toObject();
+      latest = await saveEvalRun(result);
     }
     res.json({ evaluation: latest });
   } catch (err) {
@@ -247,7 +247,9 @@ router.get('/eval/latest', async (req, res, next) => {
 
 router.post('/demo/reset', async (req, res, next) => {
   try {
-    const resSeed = await seedDatabase({ forceResetRequests: true });
+    const resSeed = isDBConnected()
+      ? await seedDatabase({ forceResetRequests: true })
+      : await resetMemoryDemo();
     res.cookie('dealflow_company', 'c001', {
       httpOnly: false,
       sameSite: 'lax',
@@ -274,7 +276,7 @@ router.get('/docs', (req, res) => {
       {
         method: 'GET',
         path: '/api/health',
-        description: 'Database connectivity, company/request counts, and uptime.',
+        description: 'Storage mode (MongoDB or in-memory fallback), company/request counts, and uptime.',
         example_response: { status: 'ok', database: 'connected', companies: 134, requests: 2 }
       },
       {

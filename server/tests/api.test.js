@@ -11,13 +11,15 @@ let dbReady = false;
 
 describe('API smoke tests', () => {
   before(async () => {
-    const uri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/dealflow_test';
-    try {
-      await connectDB(uri);
-      await seedDatabase({ forceResetRequests: true });
-      dbReady = true;
-    } catch {
-      dbReady = false;
+    const uri = process.env.MONGODB_URI || '';
+    if (uri) {
+      try {
+        await connectDB(uri);
+        await seedDatabase({ forceResetRequests: true });
+        dbReady = true;
+      } catch {
+        dbReady = false;
+      }
     }
 
     const app = createApp();
@@ -46,8 +48,7 @@ describe('API smoke tests', () => {
     assert.ok(Array.isArray(data.endpoints) && data.endpoints.length >= 12);
   });
 
-  it('POST /api/intake/parse works even without DB for rule parsing', async (t) => {
-    if (!dbReady) return t.skip('MongoDB not running in this test environment');
+  it('POST /api/intake/parse works cleanly', async () => {
     const r = await fetch(`${baseUrl}/api/intake/parse`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -61,8 +62,7 @@ describe('API smoke tests', () => {
     assert.equal(data.draft.city.value, 'Bhopal');
   });
 
-  it('GET /api/matches/c001 returns Narmada #1 and excludes Coastal Pack', async (t) => {
-    if (!dbReady) return t.skip('MongoDB not running in this test environment');
+  it('GET /api/matches/c001 returns Narmada #1 and excludes Coastal Pack', async () => {
     const r = await fetch(`${baseUrl}/api/matches/c001?direction=need`);
     assert.equal(r.status, 200);
     const data = await r.json();
@@ -70,8 +70,7 @@ describe('API smoke tests', () => {
     assert.ok(data.excluded.some((e) => e.company_id === 'c003'));
   });
 
-  it('POST /api/requests and PATCH /api/requests/:id persist deal pipeline transitions', async (t) => {
-    if (!dbReady) return t.skip('MongoDB not running in this test environment');
+  it('POST /api/requests and PATCH /api/requests/:id persist deal pipeline transitions', async () => {
     const createRes = await fetch(`${baseUrl}/api/requests`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -103,8 +102,7 @@ describe('API smoke tests', () => {
     assert.equal(resetRes.status, 200);
   });
 
-  it('GET /api/meta and POST /api/eval/run return live counts and metrics', async (t) => {
-    if (!dbReady) return t.skip('MongoDB not running in this test environment');
+  it('GET /api/meta and POST /api/eval/run return live counts and metrics', async () => {
     const evalRes = await fetch(`${baseUrl}/api/eval/run`, { method: 'POST' });
     assert.equal(evalRes.status, 200);
     const evalData = await evalRes.json();

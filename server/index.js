@@ -5,7 +5,7 @@ import helmet from 'helmet';
 import compression from 'compression';
 import morgan from 'morgan';
 import { config } from './config.js';
-import { connectDB, isDBConnected } from './db.js';
+import { connectDB } from './db.js';
 import { ensureSeededOnBoot } from './data/seed.js';
 import companiesRouter from './routes/companies.js';
 import intakeRouter from './routes/intake.js';
@@ -40,21 +40,6 @@ export function createApp() {
   if (config.nodeEnv !== 'test') {
     app.use(morgan('tiny'));
   }
-
-  // Friendly DB guard for API routes (except /api/health and /api/docs)
-  app.use('/api', (req, res, next) => {
-    if (req.path === '/health' || req.path === '/docs') return next();
-    if (!isDBConnected()) {
-      return res.status(503).json({
-        error: {
-          code: 'DATABASE_UNAVAILABLE',
-          message:
-            'MongoDB is currently unreachable. Start MongoDB locally (docker compose up -d) or configure MONGODB_URI for MongoDB Atlas.'
-        }
-      });
-    }
-    next();
-  });
 
   app.use('/api/companies', companiesRouter);
   app.use('/api/intake', intakeRouter);
@@ -98,11 +83,11 @@ if (isMain) {
       await connectDB();
       await ensureSeededOnBoot();
     } catch (err) {
-      console.error('Database startup warning:', err.message);
+      console.warn('MongoDB unavailable; running seamlessly on in-memory fallback store:', err.message);
     }
     const app = createApp();
-    app.listen(config.port, () => {
-      console.log(`DealFlow server listening on http://localhost:${config.port}`);
+    app.listen(config.port, '0.0.0.0', () => {
+      console.log(`DealFlow server listening on http://localhost:${config.port} (accessible on LAN via 0.0.0.0:${config.port})`);
     });
   })();
 }

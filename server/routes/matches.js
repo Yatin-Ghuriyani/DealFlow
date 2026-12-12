@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { performance } from 'node:perf_hooks';
-import { Company } from '../models/Company.js';
 import { buildCorpusIdf, matchCompany } from '../services/matcher.js';
+import { getAllCompanies } from '../services/repo.js';
 
 const router = Router();
 
@@ -22,7 +22,7 @@ router.get('/:companyId', async (req, res, next) => {
       max_budget = ''
     } = req.query;
 
-    const allCompanies = await Company.find({}).lean();
+    const allCompanies = await getAllCompanies();
     const sourceCompany = allCompanies.find((c) => c.id === companyId);
     if (!sourceCompany) {
       return res.status(404).json({
@@ -81,7 +81,7 @@ router.get('/:companyId/explain/:otherId', async (req, res, next) => {
     const { companyId, otherId } = req.params;
     const { direction = 'need', itemId = '' } = req.query;
 
-    const allCompanies = await Company.find({}).lean();
+    const allCompanies = await getAllCompanies();
     const sourceCompany = allCompanies.find((c) => c.id === companyId);
     const otherCompany = allCompanies.find((c) => c.id === otherId);
 
