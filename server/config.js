@@ -4,7 +4,7 @@ dotenv.config();
 
 export const config = {
   port: Number(process.env.PORT || 3000),
-  mongodbUri: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/dealflow',
+  mongodbUri: process.env.MONGODB_URI || (process.env.VERCEL ? '' : 'mongodb://127.0.0.1:27017/dealflow'),
   nodeEnv: process.env.NODE_ENV || 'development',
   llmApiKey: process.env.LLM_API_KEY || '',
   llmProvider: (process.env.LLM_PROVIDER || 'openai').toLowerCase(),

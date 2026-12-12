@@ -28,7 +28,7 @@ function renderDbOffline(errMessage) {
         <span class="badge badge-danger" style="margin-bottom:10px;">Database unavailable</span>
         <h1>DealFlow cannot reach MongoDB</h1>
         <p class="muted" style="margin-top:8px;">${errMessage}</p>
-        <p class="small">Start MongoDB locally (<code>docker compose up -d</code>) or set <code>MONGODB_URI</code> to your MongoDB Atlas cluster, then reload.</p>
+        <p class="small">Start MongoDB locally (<code>docker compose up -d</code>) or set <code>MONGODB_URI</code> in your Vercel/Render Environment Variables to your MongoDB Atlas cluster, then reload.</p>
         <button type="button" class="btn btn-primary btn-sm" id="retry-boot">Retry connection</button>
       </div>
     </div>

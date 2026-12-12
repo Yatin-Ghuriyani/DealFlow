@@ -9,7 +9,7 @@ export async function connectDB(uri = config.mongodbUri) {
   }
   if (!uri) {
     throw new Error(
-      'MONGODB_URI is not set. Add MONGODB_URI to your .env file (e.g. mongodb://127.0.0.1:27017/dealflow or a MongoDB Atlas connection string).'
+      'MONGODB_URI is not set. Add MONGODB_URI to your .env file or Vercel/Render Environment Variables (use a MongoDB Atlas SRV connection string).'
     );
   }
   mongoose.set('strictQuery', true);
