@@ -1,4 +1,4 @@
-import { apiFetch, DEMO_VIEWERS, store, syncSessionCompany } from '../api.js';
+import { cachedFetch, DEMO_VIEWERS, store, syncSessionCompany } from '../api.js';
 import { icon } from '../icons.js';
 import { esc, initials, setPageMeta, showToast, trustDotsHtml } from '../ui.js';
 
@@ -7,7 +7,7 @@ export async function renderLogin({ router }) {
 
   let allCompanies = [];
   try {
-    const res = await apiFetch('/api/companies?limit=150');
+    const res = await cachedFetch('/api/companies?limit=150');
     allCompanies = res.items || [];
   } catch {
     allCompanies = DEMO_VIEWERS.map((d) => ({ ...d, industry: 'MSME', needs: [], offers: [], certifications: [] }));

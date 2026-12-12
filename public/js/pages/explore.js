@@ -1,4 +1,4 @@
-import { apiFetch } from '../api.js';
+import { cachedFetch } from '../api.js';
 import { icon } from '../icons.js';
 import { esc, initials, renderAppShell, setPageMeta, trustDotsHtml } from '../ui.js';
 
@@ -28,7 +28,7 @@ export async function renderExplore({ router, searchParams }) {
     if (state.verified_only) qs.set('verified_only', 'true');
     qs.set('page', String(state.page));
     qs.set('limit', '20');
-    const res = await apiFetch(`/api/companies?${qs.toString()}`);
+    const res = await cachedFetch(`/api/companies?${qs.toString()}`);
     return { ...res, elapsedMs: Math.max(1, Math.round(performance.now() - t0)) };
   }
 

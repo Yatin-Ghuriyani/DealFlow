@@ -3,6 +3,7 @@ import { Company } from '../models/Company.js';
 import { DealRequest } from '../models/Request.js';
 import { EvalRun } from '../models/EvalRun.js';
 import { generateAllCompanies, buildBaselineDemoRequests } from '../data/seed.js';
+import { invalidateMatcherCache } from './matcher.js';
 
 // In-memory fallback store used automatically when MongoDB is not configured or unreachable
 const mem = {
@@ -90,6 +91,7 @@ export async function countCompanies() {
 }
 
 export async function upsertCompany(id, doc) {
+  invalidateMatcherCache();
   if (isDBConnected()) {
     return Company.findOneAndUpdate({ id }, { $set: doc }, { new: true, upsert: true }).lean();
   }
@@ -212,6 +214,7 @@ export async function getLatestEvalRun() {
 }
 
 export async function resetMemoryDemo() {
+  invalidateMatcherCache();
   mem.initialised = false;
   mem.companies.clear();
   mem.requests.clear();

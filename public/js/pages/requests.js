@@ -1,4 +1,4 @@
-import { apiFetch, markDemoStep, store } from '../api.js';
+import { apiFetch, cachedFetch, markDemoStep, store } from '../api.js';
 import { icon } from '../icons.js';
 import { esc, initials, relativeTime, renderAppShell, setPageMeta, showToast } from '../ui.js';
 
@@ -9,7 +9,7 @@ export async function renderRequests({ router, searchParams }) {
   let box = searchParams.get('box') === 'out' ? 'out' : 'in';
 
   async function loadBox() {
-    return apiFetch(`/api/requests?companyId=${encodeURIComponent(cid)}&box=${box}`);
+    return cachedFetch(`/api/requests?companyId=${encodeURIComponent(cid)}&box=${box}`);
   }
 
   let data = await loadBox();

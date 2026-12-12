@@ -1,4 +1,4 @@
-import { apiFetch, store } from '../api.js';
+import { cachedFetch, store } from '../api.js';
 import { icon } from '../icons.js';
 import { esc, formatINR, initials, renderAppShell, setPageMeta, trustDotsHtml } from '../ui.js';
 
@@ -6,7 +6,7 @@ export async function renderCompanyDetail({ router, params }) {
   const companyId = params.id;
   let res;
   try {
-    res = await apiFetch(`/api/companies/${encodeURIComponent(companyId)}`);
+    res = await cachedFetch(`/api/companies/${encodeURIComponent(companyId)}`);
   } catch {
     renderAppShell({
       currentPath: '/explore',
@@ -22,7 +22,7 @@ export async function renderCompanyDetail({ router, params }) {
   let explanationHtml = '';
   if (store.activeCompanyId && store.activeCompanyId !== c.id) {
     try {
-      const exp = await apiFetch(`/api/matches/${encodeURIComponent(store.activeCompanyId)}/explain/${encodeURIComponent(c.id)}?direction=need`);
+      const exp = await cachedFetch(`/api/matches/${encodeURIComponent(store.activeCompanyId)}/explain/${encodeURIComponent(c.id)}?direction=need`);
       const m = exp.explanation;
       explanationHtml = `
         <section class="card" style="margin-top:18px;" aria-label="Fit against your active company">

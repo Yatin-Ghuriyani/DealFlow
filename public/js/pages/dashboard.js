@@ -1,15 +1,8 @@
-import { apiFetch, store } from '../api.js';
+import { cachedFetch, store } from '../api.js';
 import { icon } from '../icons.js';
 import { esc, initials, mountDashboardLeafletMap, renderAppShell, setPageMeta, trustDotsHtml } from '../ui.js';
 
-function renderButterflyChart(companies) {
-  const cats = ['Packaging', 'Food processing', 'Logistics', 'Software (SaaS)', 'Chemicals', 'Machinery'];
-  const rows = cats.map((ind) => {
-    const sub = companies.filter((c) => c.industry === ind);
-    const needs = sub.reduce((a, c) => a + (c.needs?.length || 0), 0);
-    const offers = sub.reduce((a, c) => a + (c.offers?.length || 0), 0);
-    return { ind, needs, offers };
-  });
+function renderButterflyChart(rows) {
   const maxVal = Math.max(1, ...rows.flatMap((r) => [r.needs, r.offers]));
 
   return `
@@ -84,27 +77,24 @@ function renderRadarChart(topMatch) {
 
 export async function renderDashboard({ router }) {
   setPageMeta('Dashboard', 'Overview of active needs, matched suppliers, and requests.');
-  const company = store.activeCompany;
   const cid = store.activeCompanyId;
 
-  const [needRes, offerRes, reqOutRes, reqInRes, compRes] = await Promise.all([
-    apiFetch(`/api/matches/${encodeURIComponent(cid)}?direction=need`),
-    apiFetch(`/api/matches/${encodeURIComponent(cid)}?direction=offer`),
-    apiFetch(`/api/requests?companyId=${encodeURIComponent(cid)}&box=out`),
-    apiFetch(`/api/requests?companyId=${encodeURIComponent(cid)}&box=in`),
-    apiFetch('/api/companies?limit=150')
-  ]);
+  const dash = await cachedFetch(`/api/dashboard/${encodeURIComponent(cid)}`);
+  const company = dash.company || store.activeCompany;
+  store.activeCompany = company;
+  store.unreadInboxCount = dash.stats?.unread_inbox ?? store.unreadInboxCount;
 
-  const needMatches = needRes.matches || [];
-  const offerMatches = offerRes.matches || [];
+  const needMatches = dash.need_matches || [];
+  const offerMatches = dash.offer_matches || [];
   const allMatches = [...needMatches, ...offerMatches];
-  const allCompanies = compRes.items || [];
+  const totalCompaniesCount = dash.total_companies || 134;
 
-  const openNeedsCount = company?.needs?.length || 0;
-  const totalMatchesFound = allMatches.length;
-  const sentCount = (reqOutRes.items || []).length;
-  const recvCount = (reqInRes.items || []).length;
+  const openNeedsCount = dash.stats?.open_needs ?? (company?.needs?.length || 0);
+  const totalMatchesFound = dash.stats?.matches_found ?? allMatches.length;
+  const sentCount = dash.stats?.sent_count ?? 0;
+  const recvCount = dash.stats?.recv_count ?? 0;
   const completeness = company?.profile_completeness ?? 85;
+  const categorySummary = dash.category_summary || [];
 
   const pageHtml = `
     <div class="page-header">
@@ -161,7 +151,7 @@ export async function renderDashboard({ router }) {
             <h2>Where your matches are</h2>
             <p class="xs muted" style="margin:2px 0 0;">Interactive map across ${totalMatchesFound} constraint-verified partners (click markers for details)</p>
           </div>
-          <a href="/explore" class="btn btn-secondary btn-sm">Explore all ${allCompanies.length}</a>
+          <a href="/explore" class="btn btn-secondary btn-sm">Explore all ${totalCompaniesCount}</a>
         </div>
         <div id="dash-leaflet-map" class="df-leaflet-map" aria-label="Leaflet map of matched suppliers and buyers across India"></div>
       </section>
@@ -200,7 +190,7 @@ export async function renderDashboard({ router }) {
         <div class="card-header">
           <h2>Needs vs offers by category</h2>
         </div>
-        ${renderButterflyChart(allCompanies)}
+        ${renderButterflyChart(categorySummary)}
       </section>
 
       <section class="card" aria-label="Your fit across 5 factors">

@@ -1,5 +1,5 @@
 import { Router } from './router.js';
-import { syncSessionCompany } from './api.js';
+import { prefetchUrl, store, syncSessionCompany } from './api.js';
 
 const routes = [
   { path: '/', load: () => import('./pages/landing.js').then((m) => m.renderLanding) },
@@ -49,7 +49,7 @@ document.addEventListener('keydown', (e) => {
 
 const router = new Router(routes, async (matched, searchParams, pathname) => {
   try {
-    if (matched && matched.route.path !== '/') {
+    if (matched && matched.route.path !== '/' && matched.route.path !== '/login') {
       await syncSessionCompany();
     }
     if (!matched) {
@@ -70,4 +70,23 @@ const router = new Router(routes, async (matched, searchParams, pathname) => {
   }
 });
 
-router.start();
+router.start().then(() => {
+  // Warm module & data caches silently on idle so subsequent page clicks are instant
+  const warm = () => {
+    const cid = store.activeCompanyId || 'c001';
+    prefetchUrl(`/api/dashboard/${encodeURIComponent(cid)}`);
+    prefetchUrl(`/api/matches/${encodeURIComponent(cid)}?direction=need`);
+    prefetchUrl(`/api/requests?companyId=${encodeURIComponent(cid)}&box=in`);
+    import('./pages/dashboard.js');
+    import('./pages/matches.js');
+    import('./pages/explore.js');
+    import('./pages/requests.js');
+    import('./pages/pipeline.js');
+    import('./pages/login.js');
+  };
+  if ('requestIdleCallback' in window) {
+    window.requestIdleCallback(warm, { timeout: 1500 });
+  } else {
+    setTimeout(warm, 600);
+  }
+});

@@ -72,7 +72,19 @@ function tokenise(text) {
   return stemmed;
 }
 
+let cachedIdf = null;
+let cachedIdfKey = '';
+
+export function invalidateMatcherCache() {
+  cachedIdf = null;
+  cachedIdfKey = '';
+}
+
 export function buildCorpusIdf(companies) {
+  const key = `${companies.length}:${companies[0]?.id || ''}:${companies[companies.length - 1]?.updated_at || ''}`;
+  if (cachedIdf && cachedIdfKey === key) {
+    return cachedIdf;
+  }
   const docs = [];
   for (const c of companies) {
     for (const o of c.offers || []) {
@@ -93,6 +105,8 @@ export function buildCorpusIdf(companies) {
   for (const [tok, count] of df.entries()) {
     idf.set(tok, Math.log((nDocs + 1) / (count + 1)) + 1);
   }
+  cachedIdf = idf;
+  cachedIdfKey = key;
   return idf;
 }
 

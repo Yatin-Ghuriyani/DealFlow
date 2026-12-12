@@ -1,4 +1,4 @@
-import { apiFetch } from '../api.js';
+import { cachedFetch } from '../api.js';
 import { icon } from '../icons.js';
 import { esc, setPageMeta } from '../ui.js';
 
@@ -10,7 +10,7 @@ export async function renderLanding({ router }) {
 
   let meta = null;
   try {
-    meta = await apiFetch('/api/meta');
+    meta = await cachedFetch('/api/meta');
   } catch {
     meta = { counts: { companies: 134, needs: 162, offers: 166, industries: 16, states: 12 } };
   }

@@ -1,4 +1,4 @@
-import { apiFetch, store } from '../api.js';
+import { apiFetch, cachedFetch, store } from '../api.js';
 import { icon } from '../icons.js';
 import { esc, relativeTime, renderAppShell, setPageMeta, showToast } from '../ui.js';
 
@@ -13,7 +13,7 @@ export async function renderPipeline({ router }) {
   setPageMeta('Deal Pipeline', 'Track B2B introductions from requested to closed deals.');
   const cid = store.activeCompanyId;
 
-  let data = await apiFetch(`/api/pipeline/${encodeURIComponent(cid)}`);
+  let data = await cachedFetch(`/api/pipeline/${encodeURIComponent(cid)}`);
 
   renderAppShell({
     currentPath: '/pipeline',

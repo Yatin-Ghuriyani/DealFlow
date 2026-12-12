@@ -7,7 +7,7 @@ import { seedDatabase } from '../data/seed.js';
 import { computeTrustScore } from '../services/trust.js';
 import { generateIntro } from '../services/intro.js';
 import { runEvaluationSuite } from '../services/evaluation.js';
-import { matchCompany } from '../services/matcher.js';
+import { buildCorpusIdf, matchCompany } from '../services/matcher.js';
 import {
   countCompanies,
   countRequests,
@@ -99,6 +99,74 @@ router.get('/session', async (req, res) => {
   const match = cookieHeader.match(/(?:^|;\s*)dealflow_company=([^;]+)/);
   const companyId = match ? decodeURIComponent(match[1]) : 'c001';
   res.json({ company_id: companyId });
+});
+
+router.get('/bootstrap', async (req, res, next) => {
+  try {
+    const cookieHeader = req.headers.cookie || '';
+    const match = cookieHeader.match(/(?:^|;\s*)dealflow_company=([^;]+)/);
+    let companyId = String(req.query.companyId || (match ? decodeURIComponent(match[1]) : 'c001'));
+    let company = await getCompanyById(companyId);
+    if (!company) {
+      companyId = 'c001';
+      company = await getCompanyById('c001');
+    }
+    const inbox = await listRequests({ companyId, box: 'in' });
+    const unread = inbox.filter((r) => r.status === 'requested').length;
+    res.json({
+      company_id: companyId,
+      company: company ? { ...company, trust: computeTrustScore(company) } : null,
+      unread_inbox_count: unread
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/dashboard/:companyId', async (req, res, next) => {
+  try {
+    const { companyId } = req.params;
+    const allCompanies = await getAllCompanies();
+    const company = allCompanies.find((c) => c.id === companyId);
+    if (!company) {
+      return res.status(404).json({ error: { code: 'COMPANY_NOT_FOUND', message: `Company "${companyId}" not found.` } });
+    }
+
+    const idf = buildCorpusIdf(allCompanies);
+    const needRes = matchCompany(company, allCompanies, { direction: 'need', idf });
+    const offerRes = matchCompany(company, allCompanies, { direction: 'offer', idf });
+    const reqs = await listRequests({ companyId, box: 'all' });
+
+    const sentCount = reqs.filter((r) => r.from_company === companyId).length;
+    const recvCount = reqs.filter((r) => r.to_company === companyId).length;
+
+    const cats = ['Packaging', 'Food processing', 'Logistics', 'Software (SaaS)', 'Chemicals', 'Machinery'];
+    const categorySummary = cats.map((ind) => {
+      const sub = allCompanies.filter((c) => c.industry === ind);
+      return {
+        ind,
+        needs: sub.reduce((a, c) => a + (c.needs?.length || 0), 0),
+        offers: sub.reduce((a, c) => a + (c.offers?.length || 0), 0)
+      };
+    });
+
+    res.json({
+      company: { ...company, trust: computeTrustScore(company) },
+      total_companies: allCompanies.length,
+      need_matches: needRes.matches,
+      offer_matches: offerRes.matches,
+      stats: {
+        open_needs: company.needs?.length || 0,
+        matches_found: needRes.matches.length + offerRes.matches.length,
+        sent_count: sentCount,
+        recv_count: recvCount,
+        unread_inbox: reqs.filter((r) => r.to_company === companyId && r.status === 'requested').length
+      },
+      category_summary: categorySummary
+    });
+  } catch (err) {
+    next(err);
+  }
 });
 
 router.post('/session', async (req, res) => {

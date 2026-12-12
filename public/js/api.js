@@ -61,7 +61,20 @@ export function setDemoPlan(planName) {
   } catch {}
 }
 
+// Fast in-memory GET cache (cleared automatically on any mutating request)
+const responseCache = new Map();
+const inflightRequests = new Map();
+
+export function invalidateApiCache() {
+  responseCache.clear();
+}
+
 export async function apiFetch(url, options = {}) {
+  const method = (options.method || 'GET').toUpperCase();
+  if (method !== 'GET') {
+    invalidateApiCache();
+  }
+
   const opts = {
     headers: { 'content-type': 'application/json', ...(options.headers || {}) },
     ...options
@@ -87,28 +100,53 @@ export async function apiFetch(url, options = {}) {
   return data;
 }
 
-export async function syncSessionCompany(forceId = null) {
-  if (forceId) {
-    const res = await apiFetch('/api/session', { method: 'POST', body: { company_id: forceId } });
-    store.activeCompanyId = res.company_id;
-  } else {
-    const res = await apiFetch('/api/session');
-    store.activeCompanyId = res.company_id || 'c001';
-  }
-  let coRes;
-  try {
-    coRes = await apiFetch(`/api/companies/${encodeURIComponent(store.activeCompanyId)}`);
-  } catch (err) {
-    if (err.status === 404 && store.activeCompanyId !== 'c001') {
-      const res = await apiFetch('/api/session', { method: 'POST', body: { company_id: 'c001' } });
-      store.activeCompanyId = res.company_id;
-      coRes = await apiFetch('/api/companies/c001');
-    } else {
-      throw err;
+export async function cachedFetch(url, { ttlMs = 45000, force = false } = {}) {
+  const now = Date.now();
+  if (!force) {
+    const hit = responseCache.get(url);
+    if (hit && now - hit.ts < ttlMs) {
+      return hit.data;
     }
   }
-  const reqRes = await apiFetch(`/api/requests?companyId=${encodeURIComponent(store.activeCompanyId)}&box=in`);
-  store.activeCompany = coRes.company;
-  store.unreadInboxCount = (reqRes.items || []).filter((r) => r.status === 'requested').length;
+  if (inflightRequests.has(url)) {
+    return inflightRequests.get(url);
+  }
+  const p = apiFetch(url)
+    .then((data) => {
+      responseCache.set(url, { ts: Date.now(), data });
+      inflightRequests.delete(url);
+      return data;
+    })
+    .catch((err) => {
+      inflightRequests.delete(url);
+      throw err;
+    });
+  inflightRequests.set(url, p);
+  return p;
+}
+
+export function prefetchUrl(url) {
+  if (!responseCache.has(url) && !inflightRequests.has(url)) {
+    cachedFetch(url).catch(() => {});
+  }
+}
+
+export async function syncSessionCompany(forceId = null, { forceRefresh = false } = {}) {
+  // Fast path: if already booted and not switching/forcing, return immediately (0ms!)
+  if (!forceId && !forceRefresh && store.activeCompany) {
+    return store.activeCompany;
+  }
+
+  if (forceId) {
+    await apiFetch('/api/session', { method: 'POST', body: { company_id: forceId } });
+    store.activeCompanyId = forceId;
+  }
+
+  const boot = await apiFetch(
+    `/api/bootstrap${forceId ? `?companyId=${encodeURIComponent(forceId)}` : ''}`
+  );
+  store.activeCompanyId = boot.company_id || 'c001';
+  store.activeCompany = boot.company;
+  store.unreadInboxCount = boot.unread_inbox_count || 0;
   return store.activeCompany;
 }

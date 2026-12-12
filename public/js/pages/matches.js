@@ -1,4 +1,4 @@
-import { apiFetch, markDemoStep, store, toggleSavedMatch } from '../api.js';
+import { apiFetch, cachedFetch, markDemoStep, store, toggleSavedMatch } from '../api.js';
 import { icon } from '../icons.js';
 import {
   esc,
@@ -37,7 +37,7 @@ export async function renderMatches({ router, searchParams }) {
       ...(filters.certifications ? { certifications: filters.certifications } : {}),
       ...(filters.verified_only ? { verified_only: filters.verified_only } : {})
     });
-    return apiFetch(`/api/matches/${encodeURIComponent(cid)}?${qs.toString()}`);
+    return cachedFetch(`/api/matches/${encodeURIComponent(cid)}?${qs.toString()}`);
   }
 
   let data = await fetchMatches();

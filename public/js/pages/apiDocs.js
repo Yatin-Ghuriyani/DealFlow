@@ -1,10 +1,10 @@
-import { apiFetch } from '../api.js';
+import { cachedFetch } from '../api.js';
 import { icon } from '../icons.js';
 import { esc, renderAppShell, setPageMeta } from '../ui.js';
 
 export async function renderApiDocs({ router }) {
   setPageMeta('API Documentation', 'Complete REST JSON API reference with example requests and responses.');
-  const docs = await apiFetch('/api/docs');
+  const docs = await cachedFetch('/api/docs');
 
   const pageHtml = `
     <div class="page-header">

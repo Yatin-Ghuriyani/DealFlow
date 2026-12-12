@@ -1,11 +1,11 @@
-import { apiFetch } from '../api.js';
+import { apiFetch, cachedFetch } from '../api.js';
 import { icon } from '../icons.js';
 import { esc, relativeTime, renderAppShell, setPageMeta, showToast } from '../ui.js';
 
 export async function renderEvaluation({ router }) {
   setPageMeta('Evaluation & Metrics', 'Live measurement of constraint accuracy, precision@5, intake accuracy, and latency.');
 
-  let evalData = (await apiFetch('/api/eval/latest')).evaluation;
+  let evalData = (await cachedFetch('/api/eval/latest')).evaluation;
 
   renderAppShell({
     currentPath: '/evaluation',
