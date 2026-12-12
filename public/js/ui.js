@@ -1,5 +1,16 @@
+import {
+  Map as LeafletMap,
+  TileLayer,
+  Marker,
+  CircleMarker,
+  Polyline,
+  Polygon,
+  Icon
+} from '/vendor/leaflet/leaflet-src.esm.js';
 import { icon } from './icons.js';
 import { store, syncSessionCompany, apiFetch, clearDemoSteps } from './api.js';
+
+Icon.Default.imagePath = '/vendor/leaflet/images/';
 
 export function esc(str) {
   return String(str ?? '')
@@ -194,51 +205,36 @@ const INDIA_OUTLINE_LATLNG = [
 ];
 
 function attachLeafletTiles(map) {
-  const L = window.L;
-  if (!L) return;
-
-  // Clean vector India outline underneath tiles so the map always stays crisp even if offline
-  L.polygon(INDIA_OUTLINE_LATLNG, {
+  new Polygon(INDIA_OUTLINE_LATLNG, {
     color: '#CBD0DE',
     weight: 1.5,
     fillColor: '#EEF0FF',
-    fillOpacity: 0.45,
+    fillOpacity: 0.35,
     interactive: false
   }).addTo(map);
 
-  // CartoDB Positron light tiles (clean minimal palette, works cleanly in WebViews)
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+  new TileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 18,
-    subdomains: 'abcd',
-    attribution: '&copy; OpenStreetMap &copy; CARTO',
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     errorTileUrl: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
   }).addTo(map);
 }
 
 export function mountDashboardLeafletMap(el, matches, activeCompany) {
-  const L = window.L;
-  if (!el || !L) return null;
+  if (!el) return null;
   if (el._leafletMap) {
     el._leafletMap.remove();
   }
 
   const center = getLatLng(activeCompany?.city, activeCompany?.state);
-  const map = L.map(el, { zoomControl: true, scrollWheelZoom: false }).setView(center, 5);
+  const map = new LeafletMap(el, { zoomControl: true, scrollWheelZoom: false }).setView(center, 5);
   el._leafletMap = map;
   attachLeafletTiles(map);
 
-  // Active company home marker
-  L.circleMarker(center, {
-    radius: 9,
-    color: '#0B1B3A',
-    weight: 2.5,
-    fillColor: '#0B1B3A',
-    fillOpacity: 0.9
-  })
+  new Marker(center)
     .addTo(map)
     .bindPopup(`<strong>${esc(activeCompany?.name || 'Your business')}</strong><br>${esc(activeCompany?.city || '')}, ${esc(activeCompany?.state || '')}`);
 
-  // Group matches by city
   const byCity = new Map();
   for (const m of matches || []) {
     const key = `${m.city}|${m.state}`;
@@ -250,8 +246,8 @@ export function mountDashboardLeafletMap(el, matches, activeCompany) {
   for (const grp of byCity.values()) {
     const pt = getLatLng(grp.city, grp.state);
     bounds.push(pt);
-    const radius = Math.min(16, 6 + grp.items.length * 2);
-    L.circleMarker(pt, {
+    const radius = Math.min(16, 7 + grp.items.length * 2);
+    new CircleMarker(pt, {
       radius,
       color: '#4F46E5',
       weight: 2,
@@ -272,46 +268,34 @@ export function mountDashboardLeafletMap(el, matches, activeCompany) {
 }
 
 export function mountRouteLeafletMap(el, { fromCity, fromState, fromLabel, toCity, toState, toLabel }) {
-  const L = window.L;
-  if (!el || !L) return null;
+  if (!el) return null;
   if (el._leafletMap) {
     el._leafletMap.remove();
   }
 
   const p1 = getLatLng(fromCity, fromState);
   const p2 = getLatLng(toCity, toState);
-  const map = L.map(el, { zoomControl: true, scrollWheelZoom: false }).setView(p1, 5);
+  const map = new LeafletMap(el, { zoomControl: true, scrollWheelZoom: false }).setView(p1, 5);
   el._leafletMap = map;
   attachLeafletTiles(map);
 
-  L.circleMarker(p1, {
-    radius: 8,
-    color: '#0B1B3A',
-    weight: 2.5,
-    fillColor: '#0B1B3A',
-    fillOpacity: 0.9
-  })
+  new Marker(p1)
     .addTo(map)
     .bindPopup(`<strong>${esc(fromLabel || 'Your company')}</strong><br>${esc(fromCity || fromState)}`);
 
-  L.circleMarker(p2, {
-    radius: 8,
-    color: '#4F46E5',
-    weight: 2.5,
-    fillColor: '#4F46E5',
-    fillOpacity: 0.9
-  })
+  new Marker(p2)
     .addTo(map)
-    .bindPopup(`<strong>${esc(toLabel || 'Partner')}</strong><br>${esc(toCity || toState)}`);
+    .bindPopup(`<strong>${esc(toLabel || 'Partner')}</strong><br>${esc(toCity || toState)}`)
+    .openPopup();
 
-  L.polyline([p1, p2], {
+  new Polyline([p1, p2], {
     color: '#4F46E5',
     weight: 3,
     dashArray: '6 6',
     opacity: 0.85
   }).addTo(map);
 
-  map.fitBounds([p1, p2], { padding: [36, 36], maxZoom: 8 });
+  map.fitBounds([p1, p2], { paddingTopLeft: [56, 48], paddingBottomRight: [24, 24], maxZoom: 7 });
   setTimeout(() => map.invalidateSize(), 120);
   return map;
 }
