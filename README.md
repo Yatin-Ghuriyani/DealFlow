@@ -10,14 +10,14 @@ DealFlow is a two-sided B2B matching platform for Indian MSMEs that turns plain-
 
 ## Demo
 
-- Live link or run instructions: Deployable as a single Express + MongoDB service via `render.yaml` (`npm start` at `http://localhost:3000`). Use the top-bar **Demo guide** button to step through all 6 Sharma Foods steps and **Reset demo** between runs.
+- Live link or run instructions: Repository at `https://github.com/Yatin-Ghuriyani/DealFlow.git`. Deployable as a single Express + MongoDB service via `render.yaml` (`npm start` at `http://localhost:3000`). Use the top-bar **Demo guide** button to step through all 6 Sharma Foods steps and **Reset demo** between runs.
 - Video (optional): Run live during HackNova judging.
 
 ## How to run
 
 ```bash
-git clone <repo-url>
-cd teams/TS_Tech
+git clone https://github.com/Yatin-Ghuriyani/DealFlow.git
+cd DealFlow
 npm install
 cp .env.example .env
 # Start MongoDB locally (or set MONGODB_URI in .env to a MongoDB Atlas URI)
@@ -50,7 +50,7 @@ Required environment variables (names only, no values):
 
 ### Architecture
 
-- **Frontend:** Vanilla HTML, CSS (`tokens.css`, `base.css`, `components.css`, `pages.css`), and ES modules (`public/js/`) with a History-API router, hand-drawn inline SVGs (`icons.js`), and zero external JS/CSS frameworks.
+- **Frontend:** Full-page Vanilla HTML, CSS (`tokens.css`, `base.css`, `components.css`, `pages.css`), and ES modules (`public/js/`) with a History-API router, hand-drawn inline SVGs (`icons.js`), interactive Leaflet maps (`leaflet-src.esm.js` with OpenStreetMap tiles), and a dedicated `/login` company switcher.
 - **Backend:** Single Node.js 20+ Express app (`server/index.js`) with Mongoose models (`Company`, `DealRequest`, `EvalRun`), Zod request validation, Helmet CSP, compression, and rate-limiting on LLM-backed endpoints.
 - **Core Services (`server/services/`):**
   - `normalise.js`: Parses `20k`, `lakh`, `crore`, `kg <-> tonnes`, Indian rupee ranges (`Rs 2.5-4 per piece`), and per-vehicle fleet rates (`₹600–1,100/vehicle/month × 80 vehicles = ₹48,000–88,000/month`). Incomparable units return an explicit `"Could not verify"` note rather than silently passing.
@@ -69,7 +69,7 @@ Required environment variables (names only, no values):
 
 - **Workspace root:** Project lives directly at the team folder (`TS_Tech/`), ready for `render.yaml` deployment from repo root or team directory.
 - **Incomparable units:** When a supplier's MOQ unit dimension differs from a buyer's need unit dimension (e.g., `units` vs `tonnes`), DealFlow surfaces a visible `"Could not verify"` warning check instead of fabricating a conversion or silently passing.
-- **Authentication:** Replaced with a session-cookie company switcher (`Demo mode`) so judges can switch between Sharma Foods (`c001`), Malwa Crunch (`c004`), Narmada Flexipack (`c002`), Vindhya Logistics (`c005`), and RouteGrid (`c006`) in one click.
+- **Authentication:** Replaced with a dedicated `/login` company switcher (`Demo mode` session cookie) so judges can switch between Sharma Foods (`c001`), Malwa Crunch (`c004`), Narmada Flexipack (`c002`), Vindhya Logistics (`c005`), RouteGrid (`c006`), or any of the 134 MSMEs in one click.
 
 ## Demo scenario coverage
 
@@ -84,11 +84,9 @@ Required environment variables (names only, no values):
 
 ## Metric
 
-- **Constraint accuracy:** **100%** (124 returned matches checked across 20 queries; zero returned matches fail any hard constraint)
-- **Match Precision@5:** **94.5%** across 20 hand-labelled queries (`eval/queries.json`)
-- **Intake field extraction accuracy:** **93.1%** across 20 plain-language MSME inputs (`eval/intake-samples.json`)
-- **Median match latency:** **34.92 ms** across 134 companies (`npm run eval`)
-- **How we measured it:** Deterministic evaluation runner (`server/services/evaluation.js`, also live at `/evaluation`) tested against team-authored labels on synthetic company data.
+- **Metric:** Constraint accuracy, Match Precision@5, Intake field extraction accuracy, and Median match latency
+- **Result:** **100%** constraint accuracy (124/124 returned matches pass all hard constraints), **94.5%** Precision@5, **93.1%** intake extraction accuracy, **39.65 ms** median match latency across 134 companies
+- **How we measured it:** Deterministic evaluation runner (`server/services/evaluation.js`, runnable via `npm run eval` and live at `/evaluation`) evaluated over 20 hand-labelled queries (`eval/queries.json`) and 20 plain-language MSME inputs (`eval/intake-samples.json`) on synthetic data.
 
 ## What is real and what is mocked
 
