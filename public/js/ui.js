@@ -1,5 +1,5 @@
 import { icon } from './icons.js';
-import { DEMO_VIEWERS, store, syncSessionCompany, apiFetch, clearDemoSteps } from './api.js';
+import { store, syncSessionCompany, apiFetch, clearDemoSteps } from './api.js';
 
 export function esc(str) {
   return String(str ?? '')
@@ -126,81 +126,194 @@ export function closeModal() {
   }
 }
 
-// Stylised dotted India SVG map with city coordinates
-const CITY_COORDS = {
-  'Bhopal': [140, 152],
-  'Indore': [114, 156],
-  'Jabalpur': [166, 150],
-  'Ujjain': [112, 146],
-  'Dewas': [120, 154],
-  'Pithampur': [110, 160],
-  'Mandideep': [144, 158],
-  'Gwalior': [144, 114],
-  'Mumbai': [88, 200],
-  'Pune': [98, 210],
-  'Nagpur': [156, 176],
-  'Nashik': [98, 190],
-  'Aurangabad': [116, 196],
-  'Ahmedabad': [82, 146],
-  'Vadodara': [88, 158],
-  'Surat': [86, 174],
-  'Vapi': [86, 186],
-  'Jaipur': [120, 108],
-  'Raipur': [190, 168],
-  'Hyderabad': [152, 224],
-  'Bengaluru': [136, 276],
-  'Chennai': [166, 278],
-  'Coimbatore': [132, 298],
-  'Delhi': [134, 86],
-  'Noida': [142, 88],
-  'Gurugram': [130, 92],
-  'Kolkata': [242, 162],
-  'Ludhiana': [120, 62]
+// Real Indian city & state lat/lng coordinates for Leaflet maps
+const CITY_LATLNG = {
+  'Bhopal': [23.2599, 77.4126],
+  'Indore': [22.7196, 75.8577],
+  'Jabalpur': [23.1815, 79.9864],
+  'Ujjain': [23.1765, 75.7885],
+  'Dewas': [22.9676, 76.0534],
+  'Pithampur': [22.6133, 75.6805],
+  'Mandideep': [23.0913, 77.5236],
+  'Gwalior': [26.2183, 78.1828],
+  'Mumbai': [19.0760, 72.8777],
+  'Pune': [18.5204, 73.8567],
+  'Nagpur': [21.1458, 79.0882],
+  'Nashik': [19.9975, 73.7898],
+  'Aurangabad': [19.8762, 75.3433],
+  'Ahmedabad': [23.0225, 72.5714],
+  'Vadodara': [22.3072, 73.1812],
+  'Surat': [21.1702, 72.8311],
+  'Vapi': [20.3893, 72.9106],
+  'Rajkot': [22.3039, 70.8022],
+  'Jaipur': [26.9124, 75.7873],
+  'Raipur': [21.2514, 81.6296],
+  'Hyderabad': [17.3850, 78.4867],
+  'Bengaluru': [12.9716, 77.5946],
+  'Chennai': [13.0827, 80.2707],
+  'Coimbatore': [11.0168, 76.9558],
+  'Delhi': [28.6139, 77.2090],
+  'Noida': [28.5355, 77.3910],
+  'Kanpur': [26.4499, 80.3319],
+  'Gurugram': [28.4595, 77.0266],
+  'Kolkata': [22.5726, 88.3639],
+  'Ludhiana': [30.9010, 75.8573]
 };
 
-const STATE_FALLBACK_COORDS = {
-  'Madhya Pradesh': [140, 152],
-  'Maharashtra': [112, 202],
-  'Gujarat': [84, 154],
-  'Rajasthan': [108, 112],
-  'Chhattisgarh': [190, 168],
-  'Telangana': [152, 224],
-  'Andhra Pradesh': [168, 248],
-  'Karnataka': [130, 266],
-  'Tamil Nadu': [152, 292],
-  'Kerala': [126, 304],
-  'Delhi': [134, 86],
-  'Uttar Pradesh': [166, 104],
-  'Haryana': [126, 84],
-  'Punjab': [118, 62],
-  'West Bengal': [242, 162],
-  'Pan India': [148, 172]
+const STATE_LATLNG = {
+  'Madhya Pradesh': [23.2599, 77.4126],
+  'Maharashtra': [19.7515, 75.7139],
+  'Gujarat': [22.2587, 71.1924],
+  'Rajasthan': [27.0238, 74.2179],
+  'Chhattisgarh': [21.2787, 81.8661],
+  'Telangana': [18.1124, 79.0193],
+  'Andhra Pradesh': [15.9129, 79.7400],
+  'Karnataka': [15.3173, 75.7139],
+  'Tamil Nadu': [11.1271, 78.6569],
+  'Kerala': [10.8505, 76.2711],
+  'Delhi': [28.6139, 77.2090],
+  'Uttar Pradesh': [26.8467, 80.9462],
+  'Haryana': [29.0588, 76.0856],
+  'Punjab': [31.1471, 75.3412],
+  'West Bengal': [22.9868, 87.8550],
+  'Pan India': [22.5, 78.9]
 };
 
-export function getMapPoint(city, state) {
-  return CITY_COORDS[city] || STATE_FALLBACK_COORDS[state] || [148, 172];
+export function getLatLng(city, state) {
+  return CITY_LATLNG[city] || STATE_LATLNG[state] || [22.5, 78.9];
 }
 
-export function renderIndiaRouteSvg({ fromCity, fromState, toCity, toState }) {
-  const p1 = getMapPoint(fromCity, fromState);
-  const p2 = getMapPoint(toCity, toState);
-  const mx = (p1[0] + p2[0]) / 2;
-  const my = Math.min(p1[1], p2[1]) - 22;
+// Approximate India landmass polygon for offline/fallback Leaflet vector base
+const INDIA_OUTLINE_LATLNG = [
+  [35.5, 74.3], [34.5, 77.8], [32.3, 78.6], [30.2, 80.2], [28.0, 81.1],
+  [27.5, 88.2], [28.2, 96.0], [26.8, 95.3], [24.0, 94.3], [22.2, 92.8],
+  [24.0, 89.0], [21.6, 88.1], [19.8, 86.0], [16.5, 82.2], [13.1, 80.3],
+  [9.2, 79.3], [8.1, 77.5], [10.0, 76.2], [14.8, 74.1], [19.0, 72.8],
+  [21.1, 72.7], [20.7, 70.9], [22.8, 69.0], [24.2, 71.1], [27.0, 70.2],
+  [30.0, 73.9], [32.7, 74.8]
+];
 
-  return `
-    <svg viewBox="0 0 320 340" width="100%" style="max-height:230px;background:var(--bg);border-radius:10px;border:1px solid var(--border)" role="img" aria-label="Route map between ${esc(fromCity || fromState)} and ${esc(toCity || toState)}">
-      <path d="M122 24 L152 34 L168 62 L198 76 L240 108 L286 112 L272 152 L248 174 L224 206 L190 236 L172 284 L144 324 L120 296 L104 252 L82 204 L74 166 L52 148 L72 114 L96 88 L112 48 Z"
-        fill="#ECEEF7" stroke="#CBD0DE" stroke-width="1.5" stroke-dasharray="3 3" />
-      <path d="M ${p1[0]} ${p1[1]} Q ${mx} ${my} ${p2[0]} ${p2[1]}"
-        fill="none" stroke="#4F46E5" stroke-width="2" stroke-dasharray="5 4" />
-      <circle cx="${p1[0]}" cy="${p1[1]}" r="6" fill="#0B1B3A" stroke="#FFFFFF" stroke-width="2" />
-      <circle cx="${p2[0]}" cy="${p2[1]}" r="6" fill="#4F46E5" stroke="#FFFFFF" stroke-width="2" />
-      <rect x="${Math.max(8, p1[0] - 42)}" y="${Math.max(8, p1[1] - 28)}" width="94" height="20" rx="6" fill="#0B1B3A" />
-      <text x="${Math.max(8, p1[0] - 42) + 47}" y="${Math.max(8, p1[1] - 28) + 14}" text-anchor="middle" fill="#FFFFFF" font-size="10" font-family="Inter, sans-serif">${esc(fromCity || fromState)}</text>
-      <rect x="${Math.min(212, Math.max(8, p2[0] - 42))}" y="${Math.min(312, p2[1] + 10)}" width="98" height="20" rx="6" fill="#4F46E5" />
-      <text x="${Math.min(212, Math.max(8, p2[0] - 42)) + 49}" y="${Math.min(312, p2[1] + 10) + 14}" text-anchor="middle" fill="#FFFFFF" font-size="10" font-family="Inter, sans-serif">${esc(toCity || toState)}</text>
-    </svg>
-  `;
+function attachLeafletTiles(map) {
+  const L = window.L;
+  if (!L) return;
+
+  // Clean vector India outline underneath tiles so the map always stays crisp even if offline
+  L.polygon(INDIA_OUTLINE_LATLNG, {
+    color: '#CBD0DE',
+    weight: 1.5,
+    fillColor: '#EEF0FF',
+    fillOpacity: 0.45,
+    interactive: false
+  }).addTo(map);
+
+  // CartoDB Positron light tiles (clean minimal palette, works cleanly in WebViews)
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    maxZoom: 18,
+    subdomains: 'abcd',
+    attribution: '&copy; OpenStreetMap &copy; CARTO',
+    errorTileUrl: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
+  }).addTo(map);
+}
+
+export function mountDashboardLeafletMap(el, matches, activeCompany) {
+  const L = window.L;
+  if (!el || !L) return null;
+  if (el._leafletMap) {
+    el._leafletMap.remove();
+  }
+
+  const center = getLatLng(activeCompany?.city, activeCompany?.state);
+  const map = L.map(el, { zoomControl: true, scrollWheelZoom: false }).setView(center, 5);
+  el._leafletMap = map;
+  attachLeafletTiles(map);
+
+  // Active company home marker
+  L.circleMarker(center, {
+    radius: 9,
+    color: '#0B1B3A',
+    weight: 2.5,
+    fillColor: '#0B1B3A',
+    fillOpacity: 0.9
+  })
+    .addTo(map)
+    .bindPopup(`<strong>${esc(activeCompany?.name || 'Your business')}</strong><br>${esc(activeCompany?.city || '')}, ${esc(activeCompany?.state || '')}`);
+
+  // Group matches by city
+  const byCity = new Map();
+  for (const m of matches || []) {
+    const key = `${m.city}|${m.state}`;
+    if (!byCity.has(key)) byCity.set(key, { city: m.city, state: m.state, items: [] });
+    byCity.get(key).items.push(m);
+  }
+
+  const bounds = [center];
+  for (const grp of byCity.values()) {
+    const pt = getLatLng(grp.city, grp.state);
+    bounds.push(pt);
+    const radius = Math.min(16, 6 + grp.items.length * 2);
+    L.circleMarker(pt, {
+      radius,
+      color: '#4F46E5',
+      weight: 2,
+      fillColor: '#4F46E5',
+      fillOpacity: 0.45
+    })
+      .addTo(map)
+      .bindPopup(
+        `<strong>${esc(grp.city)}, ${esc(grp.state)}</strong><br>${grp.items.length} eligible match${grp.items.length > 1 ? 'es' : ''}<br><span style="color:#5A6480">${esc(grp.items.slice(0, 3).map((x) => x.company_name).join(', '))}</span>`
+      );
+  }
+
+  if (bounds.length > 1) {
+    map.fitBounds(bounds, { padding: [26, 26], maxZoom: 7 });
+  }
+  setTimeout(() => map.invalidateSize(), 120);
+  return map;
+}
+
+export function mountRouteLeafletMap(el, { fromCity, fromState, fromLabel, toCity, toState, toLabel }) {
+  const L = window.L;
+  if (!el || !L) return null;
+  if (el._leafletMap) {
+    el._leafletMap.remove();
+  }
+
+  const p1 = getLatLng(fromCity, fromState);
+  const p2 = getLatLng(toCity, toState);
+  const map = L.map(el, { zoomControl: true, scrollWheelZoom: false }).setView(p1, 5);
+  el._leafletMap = map;
+  attachLeafletTiles(map);
+
+  L.circleMarker(p1, {
+    radius: 8,
+    color: '#0B1B3A',
+    weight: 2.5,
+    fillColor: '#0B1B3A',
+    fillOpacity: 0.9
+  })
+    .addTo(map)
+    .bindPopup(`<strong>${esc(fromLabel || 'Your company')}</strong><br>${esc(fromCity || fromState)}`);
+
+  L.circleMarker(p2, {
+    radius: 8,
+    color: '#4F46E5',
+    weight: 2.5,
+    fillColor: '#4F46E5',
+    fillOpacity: 0.9
+  })
+    .addTo(map)
+    .bindPopup(`<strong>${esc(toLabel || 'Partner')}</strong><br>${esc(toCity || toState)}`);
+
+  L.polyline([p1, p2], {
+    color: '#4F46E5',
+    weight: 3,
+    dashArray: '6 6',
+    opacity: 0.85
+  }).addTo(map);
+
+  map.fitBounds([p1, p2], { padding: [36, 36], maxZoom: 8 });
+  setTimeout(() => map.invalidateSize(), 120);
+  return map;
 }
 
 export const DEMO_SCENARIO_STEPS = [
@@ -300,12 +413,11 @@ export function renderDemoGuideDrawer(router) {
       const stepNum = Number(btn.getAttribute('data-step'));
       if (switchViewer) {
         await syncSessionCompany(switchViewer);
-        showToast('Switched viewer to Malwa Crunch (c004)');
+        showToast('Switched account to Malwa Crunch (c004)');
       } else if (stepNum <= 5 && store.activeCompanyId !== 'c001') {
         await syncSessionCompany('c001');
       }
       if (stepNum === 6) {
-        // Mark step 6 when viewing recipient inbox
         store.demoStepsDone.add(6);
       }
       await router.navigate(targetPath);
@@ -345,16 +457,12 @@ export function renderAppShell({ currentPath, router, pageHtml, onMount }) {
 
   const navSecondary = [
     { path: '/start', label: 'Intake wizard', icon: 'start' },
+    { path: '/login', label: 'Switch account', icon: 'profile' },
     { path: '/evaluation', label: 'Evaluation', icon: 'evaluation' },
     { path: '/judging', label: 'Judging', icon: 'judging' },
     { path: '/about', label: 'About', icon: 'about' },
     { path: '/api-docs', label: 'API docs', icon: 'docs' }
   ];
-
-  const viewerOptions = [...DEMO_VIEWERS];
-  if (co && !viewerOptions.some((v) => v.id === co.id)) {
-    viewerOptions.unshift({ id: co.id, name: co.name, city: co.city, state: co.state });
-  }
 
   app.innerHTML = `
     <div class="shell-outer">
@@ -373,17 +481,15 @@ export function renderAppShell({ currentPath, router, pageHtml, onMount }) {
           <div class="switcher-card">
             <div class="switcher-top">
               <span class="avatar-circle" aria-hidden="true">${esc(initials(coName))}</span>
-              <div style="min-width:0;">
-                <div class="xs muted">Viewing as</div>
+              <div style="min-width:0;flex:1;">
+                <div class="xs muted">Signed in as</div>
                 <div class="small" style="font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(coName)}</div>
+                <div class="xs muted" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(coCity)}, ${esc(co?.state || '')}</div>
               </div>
             </div>
-            <label for="viewer-switcher" class="sr-only">Switch demo company</label>
-            <select id="viewer-switcher" class="switcher-select" data-testid="viewer-switcher">
-              ${viewerOptions
-                .map((v) => `<option value="${esc(v.id)}" ${v.id === store.activeCompanyId ? 'selected' : ''}>${esc(v.name)} (${esc(v.city)})</option>`)
-                .join('')}
-            </select>
+            <a href="/login" class="btn btn-secondary btn-sm" style="width:100%;" data-testid="switch-company-link">
+              Switch company
+            </a>
           </div>
 
           <div class="sidebar-search">
@@ -454,9 +560,9 @@ export function renderAppShell({ currentPath, router, pageHtml, onMount }) {
                 ${icon('bell')}
                 ${store.unreadInboxCount > 0 ? '<span class="notif-dot"></span>' : ''}
               </a>
-              <a href="/profile" class="chip" style="text-decoration:none;">
+              <a href="/login" class="chip" style="text-decoration:none;" title="Click to switch company on /login">
                 <span class="avatar-circle" style="width:24px;height:24px;font-size:0.7rem;">${esc(initials(coName))}</span>
-                <span>${esc(coName)} · ${esc(coCity)}</span>
+                <span>${esc(coName)} · Switch</span>
               </a>
             </div>
           </header>
@@ -481,18 +587,6 @@ export function renderAppShell({ currentPath, router, pageHtml, onMount }) {
       </div>
     </div>
   `;
-
-  // Bind shell interactions
-  const switcher = app.querySelector('#viewer-switcher');
-  switcher.addEventListener('change', async () => {
-    try {
-      await syncSessionCompany(switcher.value);
-      showToast(`Viewing as ${store.activeCompany.name}`);
-      await router.resolveCurrent();
-    } catch (err) {
-      showToast(err.message, 'error');
-    }
-  });
 
   const handleGlobalSearch = (inputEl) => {
     inputEl.addEventListener('keydown', (e) => {

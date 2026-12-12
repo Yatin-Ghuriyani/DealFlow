@@ -78,7 +78,7 @@ export async function renderPipeline({ router }) {
                       const prevStage = STAGES[stageIdx - 1];
                       const nextStage = STAGES[stageIdx + 1];
                       return `
-                        <article class="kanban-card" draggable="true" data-req-id="${esc(card.id)}">
+                        <article class="kanban-card stagger-in" draggable="true" data-req-id="${esc(card.id)}">
                           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
                             <strong class="small" style="color:var(--ink);">${esc(partner?.name || 'Partner')}</strong>
                             ${card.match_snapshot?.score ? `<span class="badge badge-accent xs">${card.match_snapshot.score}/100</span>` : ''}

@@ -36,22 +36,22 @@ export async function renderEvaluation({ router }) {
           </div>
 
           <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:14px;margin-bottom:20px;">
-            <div class="card stat-card">
+            <div class="card stat-card stagger-in">
               <div class="xs muted">Constraint accuracy (target 100%)</div>
               <div class="stat-value tabular" style="color:var(--success);">${m.constraint_accuracy ?? 100}%</div>
               <div class="xs muted">${m.total_pairs_checked ?? 0} returned matches checked</div>
             </div>
-            <div class="card stat-card">
+            <div class="card stat-card stagger-in">
               <div class="xs muted">Match Precision@5</div>
               <div class="stat-value tabular">${m.precision_at_5 ?? 0}%</div>
               <div class="xs muted">Across ${m.query_count ?? 20} hand-labelled queries</div>
             </div>
-            <div class="card stat-card">
+            <div class="card stat-card stagger-in">
               <div class="xs muted">Intake field extraction accuracy</div>
               <div class="stat-value tabular">${m.intake_accuracy ?? 0}%</div>
               <div class="xs muted">Across ${m.intake_sample_count ?? 20} free-text samples</div>
             </div>
-            <div class="card stat-card">
+            <div class="card stat-card stagger-in">
               <div class="xs muted">Median time to match</div>
               <div class="stat-value tabular">${m.median_match_ms ?? 0} ms</div>
               <div class="xs muted">Full 134-company scoring latency</div>

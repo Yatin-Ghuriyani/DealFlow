@@ -1,23 +1,22 @@
-/* Landing page (Marketeam structure in clean light DealFlow palette) */
+/* Full-page Landing */
 .landing-wrap {
   min-height: 100vh;
-  background: radial-gradient(circle at 80% 25%, rgba(79, 70, 229, 0.03), transparent 55%), var(--bg);
-  padding: 20px;
+  width: 100%;
+  background: radial-gradient(circle at 80% 25%, rgba(79, 70, 229, 0.045), transparent 58%), var(--surface);
+  padding: 0;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
 }
 
 .landing-frame {
   width: 100%;
-  max-width: 1200px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-frame);
-  box-shadow: var(--shadow-card);
-  padding: 24px 36px 36px;
+  min-height: 100vh;
+  background: transparent;
+  padding: 24px clamp(20px, 5vw, 64px) 36px;
   display: flex;
   flex-direction: column;
-  gap: 40px;
+  justify-content: space-between;
+  gap: 36px;
 }
 
 .landing-nav {
@@ -26,6 +25,7 @@
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
+  animation: pageEnter 280ms var(--ease) both;
 }
 
 .landing-nav-links {
@@ -45,11 +45,16 @@
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
   align-items: center;
-  gap: 40px;
+  gap: 48px;
+  padding: 12px 0;
+}
+
+.landing-hero > div:first-child {
+  animation: staggerRise 420ms var(--ease) both;
 }
 
 .landing-h1 {
-  font-size: clamp(2.25rem, 4.4vw, 3.65rem);
+  font-size: clamp(2.35rem, 4.4vw, 3.85rem);
   line-height: 1.08;
   letter-spacing: -0.025em;
   color: var(--ink);
@@ -59,7 +64,7 @@
 .landing-lead {
   font-size: 1.08rem;
   color: var(--text);
-  max-width: 52ch;
+  max-width: 56ch;
   margin-bottom: 24px;
 }
 
@@ -73,34 +78,50 @@
 
 .landing-live-counts {
   display: flex;
-  gap: 24px;
+  gap: 28px;
   flex-wrap: wrap;
-  padding-top: 16px;
+  padding-top: 18px;
   border-top: 1px solid var(--border);
 }
 
 .orbit-stage {
   position: relative;
-  min-height: 400px;
+  min-height: 430px;
   display: flex;
   align-items: center;
   justify-content: center;
+  animation: staggerRise 520ms var(--ease) 80ms both;
 }
 
 .orbit-ring {
   position: absolute;
   border-radius: 50%;
-  border: 1px solid rgba(79, 70, 229, 0.16);
+  border: 1.5px dashed rgba(79, 70, 229, 0.18);
   pointer-events: none;
 }
 
-.orbit-ring.r1 { width: 170px; height: 170px; }
-.orbit-ring.r2 { width: 270px; height: 270px; }
-.orbit-ring.r3 { width: 370px; height: 370px; animation: orbitSpin 42s linear infinite; }
+.orbit-ring.r1 { width: 185px; height: 185px; border-style: solid; animation: orbitSpin 26s linear infinite; }
+.orbit-ring.r2 { width: 295px; height: 295px; animation: orbitSpinReverse 38s linear infinite; }
+.orbit-ring.r3 { width: 410px; height: 410px; border-style: solid; border-color: rgba(79, 70, 229, 0.13); animation: orbitSpin 50s linear infinite; }
 
 @keyframes orbitSpin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
+}
+
+@keyframes orbitSpinReverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes floatBob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes pulseBeacon {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.25), var(--shadow-card); }
+  50% { box-shadow: 0 0 0 14px rgba(79, 70, 229, 0), var(--shadow-card); }
 }
 
 .orbit-center {
@@ -109,9 +130,9 @@
   background: var(--ink);
   color: #fff;
   border-radius: var(--radius-card);
-  padding: 14px 18px;
+  padding: 16px 22px;
   text-align: center;
-  box-shadow: var(--shadow-card);
+  animation: pulseBeacon 3.2s ease-in-out infinite;
 }
 
 .orbit-chip {
@@ -120,16 +141,22 @@
   background: var(--surface);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-card);
-  padding: 10px 12px;
+  padding: 12px 14px;
   box-shadow: var(--shadow-card);
-  max-width: 200px;
-  font-size: 0.8rem;
+  max-width: 225px;
+  font-size: 0.82rem;
+  transition: transform 220ms var(--ease), border-color 220ms var(--ease);
 }
 
-.orbit-chip.c1 { top: 14px; left: 10px; }
-.orbit-chip.c2 { top: 28px; right: 6px; }
-.orbit-chip.c3 { bottom: 26px; left: 8px; }
-.orbit-chip.c4 { bottom: 16px; right: 10px; }
+.orbit-chip:hover {
+  transform: translateY(-4px) scale(1.03);
+  border-color: var(--accent);
+}
+
+.orbit-chip.c1 { top: 14px; left: 8px; animation: floatBob 4.6s ease-in-out infinite; }
+.orbit-chip.c2 { top: 28px; right: 6px; animation: floatBob 5.2s ease-in-out 0.6s infinite; }
+.orbit-chip.c3 { bottom: 26px; left: 8px; animation: floatBob 4.9s ease-in-out 1.2s infinite; }
+.orbit-chip.c4 { bottom: 16px; right: 10px; animation: floatBob 5.4s ease-in-out 1.8s infinite; }
 
 .works-for-strip {
   display: flex;
@@ -268,11 +295,54 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  transition: border-color var(--ease), background var(--ease);
+  transition: border-color 200ms var(--ease), background 200ms var(--ease), transform 200ms var(--ease), box-shadow 200ms var(--ease);
+  animation: staggerRise 300ms var(--ease) both;
 }
 
 .match-row-card:hover {
   border-color: var(--border-strong);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(11, 27, 58, 0.06);
+}
+
+/* Login page */
+.login-shell {
+  min-height: 100vh;
+  width: 100%;
+  background: radial-gradient(circle at 80% 20%, rgba(79, 70, 229, 0.05), transparent 55%), var(--bg);
+  display: flex;
+  flex-direction: column;
+  padding: 24px clamp(20px, 5vw, 64px);
+}
+
+.login-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.login-company-card {
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  padding: 18px;
+  transition: transform 200ms var(--ease), border-color 200ms var(--ease), box-shadow 200ms var(--ease);
+}
+
+.login-company-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-card);
+}
+
+.login-company-card.active {
+  border: 1.5px solid var(--accent);
+  background: #FAF9FF;
 }
 
 .match-row-card.selected {

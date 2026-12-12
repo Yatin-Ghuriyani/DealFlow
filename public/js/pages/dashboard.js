@@ -1,47 +1,6 @@
 import { apiFetch, store } from '../api.js';
 import { icon } from '../icons.js';
-import { esc, getMapPoint, initials, renderAppShell, setPageMeta, trustDotsHtml } from '../ui.js';
-
-function renderDottedIndiaOverview(matches) {
-  const countsByState = new Map();
-  for (const m of matches) {
-    countsByState.set(m.state, (countsByState.get(m.state) || 0) + 1);
-  }
-  const topStates = [...countsByState.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4);
-
-  // Generate subtle dot grid inside India bounds
-  const dots = [];
-  for (let x = 75; x <= 265; x += 14) {
-    for (let y = 36; y <= 310; y += 14) {
-      // Approximate diamond/peninsula mask
-      const dx = (x - 155) / 105;
-      const dy = (y - 165) / 145;
-      if (dx * dx + dy * dy <= 0.88) {
-        dots.push(`<circle cx="${x}" cy="${y}" r="2.1" fill="#D4D8E8" />`);
-      }
-    }
-  }
-
-  const callouts = topStates
-    .map(([st, cnt], idx) => {
-      const [px, py] = getMapPoint('', st);
-      const boxX = Math.min(205, Math.max(8, px - 44));
-      const boxY = Math.min(295, Math.max(12, py - (idx % 2 === 0 ? 32 : -10)));
-      return `
-        <circle cx="${px}" cy="${py}" r="5.5" fill="#4F46E5" stroke="#fff" stroke-width="2" />
-        <rect x="${boxX}" y="${boxY}" width="104" height="24" rx="6" fill="#0B1B3A" />
-        <text x="${boxX + 52}" y="${boxY + 15}" text-anchor="middle" fill="#FFFFFF" font-size="10" font-family="Inter, sans-serif">${esc(st.slice(0, 13))}: ${cnt}</text>
-      `;
-    })
-    .join('');
-
-  return `
-    <svg viewBox="0 0 320 330" width="100%" style="max-height:240px;" role="img" aria-label="Dotted map showing match concentration across India">
-      ${dots.join('')}
-      ${callouts}
-    </svg>
-  `;
-}
+import { esc, initials, mountDashboardLeafletMap, renderAppShell, setPageMeta, trustDotsHtml } from '../ui.js';
 
 function renderButterflyChart(companies) {
   const cats = ['Packaging', 'Food processing', 'Logistics', 'Software (SaaS)', 'Chemicals', 'Machinery'];
@@ -174,37 +133,37 @@ export async function renderDashboard({ router }) {
 
     <div class="dash-top-grid">
       <div class="stat-grid-2x2">
-        <div class="card stat-card">
+        <div class="card stat-card stagger-in">
           <div class="stat-icon-circle">${icon('matches', 18)}</div>
           <div class="xs muted">Open needs</div>
           <div class="stat-value count-up" data-target="${openNeedsCount}">${openNeedsCount}</div>
         </div>
-        <div class="card stat-card">
+        <div class="card stat-card stagger-in">
           <div class="stat-icon-circle">${icon('check', 18)}</div>
           <div class="xs muted">Eligible matches found</div>
           <div class="stat-value count-up" data-target="${totalMatchesFound}">${totalMatchesFound}</div>
         </div>
-        <div class="card stat-card">
+        <div class="card stat-card stagger-in">
           <div class="stat-icon-circle">${icon('requests', 18)}</div>
           <div class="xs muted">Requests sent</div>
           <div class="stat-value count-up" data-target="${sentCount}">${sentCount}</div>
         </div>
-        <div class="card stat-card">
+        <div class="card stat-card stagger-in">
           <div class="stat-icon-circle">${icon('bell', 18)}</div>
           <div class="xs muted">Requests received</div>
           <div class="stat-value count-up" data-target="${recvCount}">${recvCount}</div>
         </div>
       </div>
 
-      <section class="card" aria-label="Where your matches are">
+      <section class="card stagger-in" aria-label="Where your matches are">
         <div class="card-header">
           <div>
             <h2>Where your matches are</h2>
-            <p class="xs muted" style="margin:2px 0 0;">State concentration across ${totalMatchesFound} constraint-verified partners</p>
+            <p class="xs muted" style="margin:2px 0 0;">Interactive map across ${totalMatchesFound} constraint-verified partners (click markers for details)</p>
           </div>
           <a href="/explore" class="btn btn-secondary btn-sm">Explore all ${allCompanies.length}</a>
         </div>
-        ${renderDottedIndiaOverview(allMatches)}
+        <div id="dash-leaflet-map" class="df-leaflet-map" aria-label="Leaflet map of matched suppliers and buyers across India"></div>
       </section>
     </div>
 
@@ -297,6 +256,9 @@ export async function renderDashboard({ router }) {
     router,
     pageHtml,
     onMount: (root) => {
+      const mapEl = root.querySelector('#dash-leaflet-map');
+      if (mapEl) mountDashboardLeafletMap(mapEl, allMatches, company);
+
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       root.querySelectorAll('.count-up').forEach((el) => {
         const target = Number(el.dataset.target || 0);

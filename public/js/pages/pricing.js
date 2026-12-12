@@ -177,7 +177,7 @@ export async function renderPricing({ router }) {
               const isCurrent = store.plan === tier.id;
               const price = annual ? tier.annual : tier.monthly;
               return `
-                <article class="card tier-card ${isCurrent ? 'current' : ''}">
+                <article class="card tier-card stagger-in ${isCurrent ? 'current' : ''}">
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
                     <h2 style="font-size:1.15rem;">${esc(tier.name)}</h2>
                     ${isCurrent ? '<span class="badge badge-success">Current</span>' : tier.popular ? '<span class="badge badge-success">Most popular</span>' : ''}

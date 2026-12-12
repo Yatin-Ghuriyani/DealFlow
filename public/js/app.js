@@ -3,6 +3,7 @@ import { syncSessionCompany } from './api.js';
 
 const routes = [
   { path: '/', load: () => import('./pages/landing.js').then((m) => m.renderLanding) },
+  { path: '/login', load: () => import('./pages/login.js').then((m) => m.renderLogin) },
   { path: '/start', load: () => import('./pages/intake.js').then((m) => m.renderIntake) },
   { path: '/dashboard', load: () => import('./pages/dashboard.js').then((m) => m.renderDashboard) },
   { path: '/matches', load: () => import('./pages/matches.js').then((m) => m.renderMatches) },

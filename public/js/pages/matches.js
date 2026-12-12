@@ -4,9 +4,9 @@ import {
   esc,
   formatINR,
   initials,
+  mountRouteLeafletMap,
   openModal,
   renderAppShell,
-  renderIndiaRouteSvg,
   setPageMeta,
   showToast,
   trustDotsHtml
@@ -478,12 +478,7 @@ export async function renderMatches({ router, searchParams }) {
                       </div>
 
                       <div>
-                        ${renderIndiaRouteSvg({
-                          fromCity: company.city,
-                          fromState: company.state,
-                          toCity: selected.city,
-                          toState: selected.state
-                        })}
+                        <div id="match-route-map" class="df-leaflet-map df-leaflet-route" aria-label="Interactive Leaflet route map between ${esc(company.city)} and ${esc(selected.city)}"></div>
                       </div>
                     </div>
                   </article>`
@@ -590,6 +585,18 @@ export async function renderMatches({ router, searchParams }) {
         const sendBtn = container.querySelector('#send-request-btn');
         if (sendBtn && selected) {
           sendBtn.addEventListener('click', () => openSendRequestModal(selected));
+        }
+
+        const routeMapEl = container.querySelector('#match-route-map');
+        if (routeMapEl && selected) {
+          mountRouteLeafletMap(routeMapEl, {
+            fromCity: company.city,
+            fromState: company.state,
+            fromLabel: company.name,
+            toCity: selected.city,
+            toState: selected.state,
+            toLabel: selected.company_name
+          });
         }
       }
 

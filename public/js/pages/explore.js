@@ -142,7 +142,7 @@ export async function renderExplore({ router, searchParams }) {
             ${items
               .map(
                 (c) => `
-                <article class="card" style="display:flex;flex-direction:column;gap:10px;">
+                <article class="card stagger-in" style="display:flex;flex-direction:column;gap:10px;">
                   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
                     <div style="display:flex;gap:10px;align-items:center;">
                       <span class="avatar-circle">${esc(initials(c.name))}</span>

@@ -15,6 +15,7 @@ import metaRouter from './routes/meta.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.resolve(__dirname, '../public');
+const LEAFLET_DIR = path.resolve(__dirname, '../node_modules/leaflet/dist');
 
 export function createApp() {
   const app = express();
@@ -27,7 +28,7 @@ export function createApp() {
           scriptSrc: ["'self'"],
           styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
           fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
-          imgSrc: ["'self'", 'data:'],
+          imgSrc: ["'self'", 'data:', 'https://*.basemaps.cartocdn.com', 'https://*.tile.openstreetmap.org'],
           connectSrc: ["'self'"]
         }
       }
@@ -67,7 +68,8 @@ export function createApp() {
     });
   });
 
-  // Static files + SPA History API fallback
+  // Static files + Leaflet assets + SPA History API fallback
+  app.use('/vendor/leaflet', express.static(LEAFLET_DIR));
   app.use(express.static(PUBLIC_DIR, { index: false }));
   app.get('*', (req, res) => {
     res.sendFile(path.join(PUBLIC_DIR, 'index.html'));
