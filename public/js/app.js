@@ -49,6 +49,10 @@ document.addEventListener('keydown', (e) => {
 
 const router = new Router(routes, async (matched, searchParams, pathname) => {
   try {
+    const mainEl = document.getElementById('main-content');
+    if (mainEl && matched && matched.route.path !== '/' && matched.route.path !== '/login') {
+      mainEl.innerHTML = '<div class="skeleton-card" style="height:180px;margin-bottom:16px;"></div><div class="skeleton-card" style="height:260px;"></div>';
+    }
     if (matched && matched.route.path !== '/' && matched.route.path !== '/login') {
       await syncSessionCompany();
     }
@@ -70,23 +74,72 @@ const router = new Router(routes, async (matched, searchParams, pathname) => {
   }
 });
 
+// Prefetch route data & module on link hover/focus for near-instant navigation
+function prefetchForPath(pathname) {
+  const cid = store.activeCompanyId || 'c001';
+  if (pathname === '/dashboard') {
+    prefetchUrl(`/api/dashboard/${encodeURIComponent(cid)}`);
+    import('./pages/dashboard.js');
+  } else if (pathname === '/matches') {
+    prefetchUrl(`/api/matches/${encodeURIComponent(cid)}?direction=need`);
+    import('./pages/matches.js');
+  } else if (pathname === '/explore') {
+    prefetchUrl('/api/companies?page=1&limit=20');
+    import('./pages/explore.js');
+  } else if (pathname === '/requests') {
+    prefetchUrl(`/api/requests?companyId=${encodeURIComponent(cid)}&box=in`);
+    import('./pages/requests.js');
+  } else if (pathname === '/pipeline') {
+    prefetchUrl(`/api/pipeline/${encodeURIComponent(cid)}`);
+    import('./pages/pipeline.js');
+  } else if (pathname === '/login') {
+    prefetchUrl('/api/companies?limit=150');
+    import('./pages/login.js');
+  } else if (pathname === '/evaluation') {
+    prefetchUrl('/api/eval/latest');
+    import('./pages/evaluation.js');
+  } else if (pathname === '/api-docs' || pathname === '/docs') {
+    prefetchUrl('/api/docs');
+    import('./pages/apiDocs.js');
+  } else if (pathname === '/judging') {
+    prefetchUrl('/api/meta');
+    import('./pages/judging.js');
+  }
+}
+
+document.addEventListener('pointerenter', (e) => {
+  const a = e.target?.closest?.('a[href]');
+  if (!a) return;
+  const href = a.getAttribute('href');
+  if (!href || !href.startsWith('/')) return;
+  prefetchForPath(href.split('?')[0]);
+}, true);
+
 router.start().then(() => {
-  // Warm module & data caches silently on idle so subsequent page clicks are instant
+  // Warm module & primary API caches silently on idle so subsequent page clicks are instant
   const warm = () => {
     const cid = store.activeCompanyId || 'c001';
     prefetchUrl(`/api/dashboard/${encodeURIComponent(cid)}`);
     prefetchUrl(`/api/matches/${encodeURIComponent(cid)}?direction=need`);
+    prefetchUrl('/api/companies?page=1&limit=20');
     prefetchUrl(`/api/requests?companyId=${encodeURIComponent(cid)}&box=in`);
+    prefetchUrl(`/api/pipeline/${encodeURIComponent(cid)}`);
     import('./pages/dashboard.js');
     import('./pages/matches.js');
     import('./pages/explore.js');
     import('./pages/requests.js');
     import('./pages/pipeline.js');
     import('./pages/login.js');
+    import('./pages/pricing.js');
+    import('./pages/profile.js');
+    import('./pages/evaluation.js');
+    import('./pages/judging.js');
+    import('./pages/about.js');
+    import('./pages/apiDocs.js');
   };
   if ('requestIdleCallback' in window) {
-    window.requestIdleCallback(warm, { timeout: 1500 });
+    window.requestIdleCallback(warm, { timeout: 1200 });
   } else {
-    setTimeout(warm, 600);
+    setTimeout(warm, 350);
   }
 });
