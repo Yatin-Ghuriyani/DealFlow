@@ -47,13 +47,71 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-const router = new Router(routes, async (matched, searchParams, pathname) => {
-  try {
-    const mainEl = document.getElementById('main-content');
-    if (mainEl && matched && matched.route.path !== '/' && matched.route.path !== '/login') {
-      mainEl.innerHTML = '<div class="skeleton-card" style="height:180px;margin-bottom:16px;"></div><div class="skeleton-card" style="height:260px;"></div>';
+let progressEl = null;
+let pillEl = null;
+
+function startRouteLoader(inAppShell) {
+  if (!progressEl) {
+    progressEl = document.createElement('div');
+    progressEl.className = 'route-progress-bar';
+    document.body.appendChild(progressEl);
+  }
+  progressEl.classList.remove('finishing');
+  void progressEl.offsetWidth;
+  progressEl.classList.add('active');
+
+  if (inAppShell) {
+    const mainEl = document.querySelector('.shell-main #main-content');
+    if (mainEl) {
+      mainEl.innerHTML = `
+        <div class="page-loading-state" role="status" aria-live="polite">
+          <div class="page-loading-banner">
+            <div class="df-spinner dark" aria-hidden="true"></div>
+            <div>
+              <strong class="small" style="color:var(--ink);">Loading workspace view...</strong>
+              <div class="xs muted">Fetching company data and match explanations</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:14px;">
+            <div class="skeleton-card" style="height:120px;"></div>
+            <div class="skeleton-card" style="height:120px;"></div>
+          </div>
+          <div class="skeleton-card" style="height:240px;"></div>
+        </div>
+      `;
     }
-    if (matched && matched.route.path !== '/' && matched.route.path !== '/login') {
+  } else {
+    if (!pillEl) {
+      pillEl = document.createElement('div');
+      pillEl.className = 'route-loader-pill';
+      pillEl.setAttribute('role', 'status');
+      pillEl.innerHTML = '<div class="df-spinner" aria-hidden="true"></div><span>Loading DealFlow...</span>';
+      document.body.appendChild(pillEl);
+    }
+  }
+}
+
+function stopRouteLoader() {
+  if (progressEl) {
+    progressEl.classList.remove('active');
+    progressEl.classList.add('finishing');
+    setTimeout(() => {
+      if (progressEl) progressEl.classList.remove('finishing');
+    }, 200);
+  }
+  if (pillEl) {
+    pillEl.remove();
+    pillEl = null;
+  }
+}
+
+const router = new Router(routes, async (matched, searchParams, pathname) => {
+  const isShellTarget = Boolean(matched && matched.route.path !== '/' && matched.route.path !== '/login');
+  const inAppShell = Boolean(document.querySelector('.shell-main #main-content'));
+  startRouteLoader(isShellTarget && inAppShell);
+
+  try {
+    if (isShellTarget) {
       await syncSessionCompany();
     }
     if (!matched) {
@@ -71,6 +129,8 @@ const router = new Router(routes, async (matched, searchParams, pathname) => {
     console.error(err);
     const app = document.getElementById('app');
     app.innerHTML = `<div style="max-width:600px;margin:48px auto;padding:24px;" class="card"><h1>Something went wrong</h1><p class="muted">${err.message}</p><a href="/dashboard" class="btn btn-primary btn-sm">Back to dashboard</a></div>`;
+  } finally {
+    stopRouteLoader();
   }
 });
 

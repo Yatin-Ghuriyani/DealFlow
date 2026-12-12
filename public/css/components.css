@@ -881,7 +881,94 @@ table.df-table td {
   border-color: rgba(22, 122, 85, 0.25);
 }
 
-/* Skeleton & Empty states */
+/* Skeleton & Loading animations */
+.route-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent), #7C73F5, var(--accent));
+  background-size: 200% 100%;
+  z-index: 2000;
+  pointer-events: none;
+  opacity: 0;
+  transition: width 240ms ease-out, opacity 180ms ease-out;
+  animation: progressShimmer 1.2s linear infinite;
+}
+
+.route-progress-bar.active {
+  opacity: 1;
+  width: 78%;
+}
+
+.route-progress-bar.finishing {
+  opacity: 1;
+  width: 100%;
+}
+
+@keyframes progressShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.route-loader-pill {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1990;
+  background: var(--ink);
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-card);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  animation: modalPop 180ms var(--ease) both;
+}
+
+.df-spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #fff;
+  animation: dfSpinCss 0.75s linear infinite;
+}
+
+.df-spinner.dark {
+  width: 28px;
+  height: 28px;
+  border-width: 3px;
+  border-color: var(--border-strong);
+  border-top-color: var(--accent);
+}
+
+@keyframes dfSpinCss {
+  to { transform: rotate(360deg); }
+}
+
+.page-loading-state {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation: pageEnter 180ms var(--ease) both;
+}
+
+.page-loading-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+
 .skeleton-card {
   height: 160px;
   border-radius: var(--radius-card);

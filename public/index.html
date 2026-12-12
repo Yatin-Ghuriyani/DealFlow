@@ -18,12 +18,69 @@
   <link rel="stylesheet" href="/css/base.css" />
   <link rel="stylesheet" href="/css/components.css" />
   <link rel="stylesheet" href="/css/pages.css" />
+  <style>
+    .boot-loader {
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: #F6F7FB;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      color: #0B1B3A;
+    }
+    .boot-spinner-wrap {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .boot-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 3px solid #E3E6EF;
+      border-top-color: #4F46E5;
+      animation: dfSpin 0.85s linear infinite;
+    }
+    .boot-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #0B1B3A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .boot-text {
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: #5A6480;
+      letter-spacing: -0.01em;
+    }
+    @keyframes dfSpin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
   <div id="app" class="app-root">
-    <div class="boot-loader">
-      <div class="skeleton-card"></div>
+    <div class="boot-loader" role="status" aria-live="polite" aria-label="Loading DealFlow">
+      <div class="boot-spinner-wrap">
+        <div class="boot-ring"></div>
+        <div class="boot-mark">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" aria-hidden="true">
+            <circle cx="9.5" cy="12" r="5" />
+            <circle cx="14.5" cy="12" r="5" />
+          </svg>
+        </div>
+      </div>
+      <div class="boot-text">Loading DealFlow...</div>
     </div>
   </div>
   <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
