@@ -1,0 +1,207 @@
+[
+  {
+    "id": "c001",
+    "name": "Sharma Foods",
+    "industry": "Food processing",
+    "city": "Bhopal",
+    "state": "Madhya Pradesh",
+    "employees": 45,
+    "years_active": 9,
+    "certifications": ["FSSAI"],
+    "offers": [
+      {
+        "title": "Contract manufacturing of namkeen and snacks",
+        "description": "Spare production capacity of 8 tonnes per month on a fried snack line.",
+        "min_order": "500 kg",
+        "regions_served": ["Madhya Pradesh", "Maharashtra", "Chhattisgarh"]
+      }
+    ],
+    "needs": [
+      {
+        "title": "Food-grade printed pouches",
+        "description": "Need food-safe pouches, 20k per month, printed, delivery in MP.",
+        "quantity": "20000 units per month",
+        "budget_inr_per_unit": [2.5, 4.0],
+        "required_certifications": ["FSSAI"],
+        "delivery_region": "Madhya Pradesh"
+      }
+    ]
+  },
+  {
+    "id": "c002",
+    "name": "Narmada Flexipack",
+    "industry": "Packaging",
+    "city": "Indore",
+    "state": "Madhya Pradesh",
+    "employees": 120,
+    "years_active": 14,
+    "certifications": ["FSSAI", "ISO 9001"],
+    "offers": [
+      {
+        "title": "Flexible laminate pouches",
+        "description": "Flexible laminate manufacturer, FSSAI compliant, rotogravure printing up to 8 colours.",
+        "min_order": "10000 units",
+        "price_inr_per_unit": [2.8, 5.5],
+        "regions_served": ["Madhya Pradesh", "Gujarat", "Rajasthan"]
+      }
+    ],
+    "needs": [
+      {
+        "title": "BOPP film supplier",
+        "description": "Regular supply of BOPP film, 5 tonnes per month.",
+        "quantity": "5 tonnes per month",
+        "delivery_region": "Madhya Pradesh"
+      }
+    ]
+  },
+  {
+    "id": "c003",
+    "name": "Coastal Pack Solutions",
+    "industry": "Packaging",
+    "city": "Chennai",
+    "state": "Tamil Nadu",
+    "employees": 60,
+    "years_active": 6,
+    "certifications": ["ISO 9001"],
+    "offers": [
+      {
+        "title": "Stand-up pouches and sachets",
+        "description": "Printed stand-up pouches for FMCG. No food-contact certification.",
+        "min_order": "50000 units",
+        "price_inr_per_unit": [2.0, 3.5],
+        "regions_served": ["Tamil Nadu", "Karnataka", "Kerala"]
+      }
+    ],
+    "needs": [
+      {
+        "title": "Distributor in North India",
+        "description": "Looking for a packaging distributor covering Delhi NCR and Punjab.",
+        "delivery_region": "Delhi"
+      }
+    ]
+  },
+  {
+    "id": "c004",
+    "name": "Malwa Crunch",
+    "industry": "Food and beverage (D2C brand)",
+    "city": "Ujjain",
+    "state": "Madhya Pradesh",
+    "employees": 8,
+    "years_active": 2,
+    "certifications": [],
+    "offers": [
+      {
+        "title": "Online snack brand with 30k monthly orders",
+        "description": "D2C brand open to co-branded products and bundle partnerships.",
+        "regions_served": ["Pan India"]
+      }
+    ],
+    "needs": [
+      {
+        "title": "Contract manufacturer for fried snacks",
+        "description": "Need an FSSAI-licensed unit to make 2 tonnes of namkeen per month under our brand.",
+        "quantity": "2 tonnes per month",
+        "required_certifications": ["FSSAI"],
+        "delivery_region": "Madhya Pradesh"
+      }
+    ]
+  },
+  {
+    "id": "c005",
+    "name": "Vindhya Logistics",
+    "industry": "Logistics",
+    "city": "Jabalpur",
+    "state": "Madhya Pradesh",
+    "employees": 200,
+    "years_active": 18,
+    "certifications": ["ISO 9001"],
+    "offers": [
+      {
+        "title": "Part-truckload freight across central India",
+        "description": "Daily routes across MP, Chhattisgarh and Vidarbha. Ambient goods only, no cold chain.",
+        "min_order": "200 kg",
+        "regions_served": ["Madhya Pradesh", "Chhattisgarh", "Maharashtra"]
+      }
+    ],
+    "needs": [
+      {
+        "title": "Fleet tracking software",
+        "description": "GPS tracking and route planning for 80 vehicles.",
+        "budget_inr_per_month": [40000, 90000]
+      }
+    ]
+  },
+  {
+    "id": "c006",
+    "name": "RouteGrid Technologies",
+    "industry": "Software (SaaS)",
+    "city": "Pune",
+    "state": "Maharashtra",
+    "employees": 30,
+    "years_active": 4,
+    "certifications": ["ISO 27001"],
+    "offers": [
+      {
+        "title": "Fleet tracking and route optimisation platform",
+        "description": "GPS tracking, route planning and driver app. Priced per vehicle per month.",
+        "price_inr_per_vehicle_per_month": [600, 1100],
+        "regions_served": ["Pan India"]
+      }
+    ],
+    "needs": [
+      {
+        "title": "Reseller partners in tier-2 cities",
+        "description": "Looking for IT resellers with logistics clients in MP, UP and Rajasthan."
+      }
+    ]
+  },
+  {
+    "id": "c007",
+    "name": "Deccan Distributors",
+    "industry": "FMCG distribution",
+    "city": "Hyderabad",
+    "state": "Telangana",
+    "employees": 75,
+    "years_active": 21,
+    "certifications": [],
+    "offers": [
+      {
+        "title": "FMCG distribution to 4,000 retail outlets",
+        "description": "General trade distribution for packaged food brands in Telangana and Andhra Pradesh.",
+        "regions_served": ["Telangana", "Andhra Pradesh"]
+      }
+    ],
+    "needs": [
+      {
+        "title": "New packaged snack brands",
+        "description": "Want regional snack brands with FSSAI licence and at least 6 SKUs to add to our range.",
+        "required_certifications": ["FSSAI"]
+      }
+    ]
+  },
+  {
+    "id": "c008",
+    "name": "PolyFilm Industries",
+    "industry": "Plastics and films",
+    "city": "Vadodara",
+    "state": "Gujarat",
+    "employees": 340,
+    "years_active": 26,
+    "certifications": ["ISO 9001", "ISO 14001"],
+    "offers": [
+      {
+        "title": "BOPP and PET films",
+        "description": "Manufacturer of BOPP and PET films for flexible packaging. Dispatch across western and central India.",
+        "min_order": "2 tonnes",
+        "regions_served": ["Gujarat", "Maharashtra", "Madhya Pradesh", "Rajasthan"]
+      }
+    ],
+    "needs": [
+      {
+        "title": "Industrial solar installation",
+        "description": "Rooftop solar of 500 kW for the Vadodara plant.",
+        "budget_inr": [20000000, 26000000]
+      }
+    ]
+  }
+]

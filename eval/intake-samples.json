@@ -1,0 +1,224 @@
+[
+  {
+    "id": "i01",
+    "text": "Sharma Foods, a snack maker in Bhopal, Madhya Pradesh, needs printed food-grade pouches: 20,000 units per month, delivery in Madhya Pradesh, FSSAI-compliant material, budget Rs 2.5-4 per unit. We also have spare production capacity of 8 tonnes per month to offer as contract manufacturing of namkeen.",
+    "expected": {
+      "city": "Bhopal",
+      "state": "Madhya Pradesh",
+      "has_need": true,
+      "has_offer": true,
+      "need_qty": 20000,
+      "offer_qty": 8000,
+      "need_cert": "FSSAI"
+    }
+  },
+  {
+    "id": "i02",
+    "text": "Narmada Flexipack in Indore needs regular supply of BOPP film, 5 tonnes per month, delivery in Madhya Pradesh. We offer flexible laminate pouches with FSSAI licence, minimum order 10,000 units.",
+    "expected": {
+      "city": "Indore",
+      "state": "Madhya Pradesh",
+      "has_need": true,
+      "has_offer": true,
+      "need_qty": 5000,
+      "cert": "FSSAI"
+    }
+  },
+  {
+    "id": "i03",
+    "text": "Vindhya Logistics in Jabalpur needs GPS fleet tracking software for 80 vehicles with budget Rs 40,000-90,000 per month.",
+    "expected": {
+      "city": "Jabalpur",
+      "state": "Madhya Pradesh",
+      "has_need": true,
+      "has_offer": false,
+      "need_qty": 80
+    }
+  },
+  {
+    "id": "i04",
+    "text": "Malwa Crunch in Ujjain needs an FSSAI-licensed contract manufacturer for fried snacks, 2 tonnes per month in Madhya Pradesh.",
+    "expected": {
+      "city": "Ujjain",
+      "state": "Madhya Pradesh",
+      "has_need": true,
+      "has_offer": false,
+      "need_qty": 2000,
+      "need_cert": "FSSAI"
+    }
+  },
+  {
+    "id": "i05",
+    "text": "We are PolyFilm Industries in Vadodara, Gujarat. We manufacture BOPP and PET films, minimum order 2 tonnes across Gujarat, Maharashtra and Madhya Pradesh.",
+    "expected": {
+      "city": "Vadodara",
+      "state": "Gujarat",
+      "has_need": false,
+      "has_offer": true
+    }
+  },
+  {
+    "id": "i06",
+    "text": "RouteGrid Technologies in Pune offers fleet tracking and route optimisation platform across Pan India priced Rs 600-1,100 per vehicle per month.",
+    "expected": {
+      "city": "Pune",
+      "state": "Maharashtra",
+      "has_need": false,
+      "has_offer": true
+    }
+  },
+  {
+    "id": "i07",
+    "text": "Looking for 15,000 corrugated 5-ply boxes per month in Pithampur, Madhya Pradesh, budget Rs 20-35 per piece.",
+    "expected": {
+      "city": "Pithampur",
+      "state": "Madhya Pradesh",
+      "has_need": true,
+      "has_offer": false,
+      "need_qty": 15000
+    }
+  },
+  {
+    "id": "i08",
+    "text": "Based in Ahmedabad, Gujarat. We offer SMT PCB assembly with ISO 9001 certification, minimum order 250 units across Gujarat and Maharashtra.",
+    "expected": {
+      "city": "Ahmedabad",
+      "state": "Gujarat",
+      "has_need": false,
+      "has_offer": true,
+      "cert": "ISO 9001"
+    }
+  },
+  {
+    "id": "i09",
+    "text": "Seeking cold chain reefer transport for 4 tonnes per month from Indore to Mumbai, FSSAI required.",
+    "expected": {
+      "city": "Indore",
+      "state": "Madhya Pradesh",
+      "has_need": true,
+      "has_offer": false,
+      "need_qty": 4000,
+      "need_cert": "FSSAI"
+    }
+  },
+  {
+    "id": "i10",
+    "text": "Textile unit in Surat looking for combed cotton yarn, 6 tonnes per month, delivery in Gujarat.",
+    "expected": {
+      "city": "Surat",
+      "state": "Gujarat",
+      "has_need": true,
+      "has_offer": false,
+      "need_qty": 6000
+    }
+  },
+  {
+    "id": "i11",
+    "text": "Mandideep Plastics offers injection moulded food-grade HDPE tubs, minimum order 5,000 units, serving Madhya Pradesh and Chhattisgarh.",
+    "expected": {
+      "city": "Mandideep",
+      "state": "Madhya Pradesh",
+      "has_need": false,
+      "has_offer": true
+    }
+  },
+  {
+    "id": "i12",
+    "text": "Need rooftop solar installation of 500 kW in Vadodara, Gujarat with budget Rs 2-2.6 crore.",
+    "expected": {
+      "city": "Vadodara",
+      "state": "Gujarat",
+      "has_need": true,
+      "has_offer": false,
+      "need_qty": 500
+    }
+  },
+  {
+    "id": "i13",
+    "text": "We are in Nashik, Maharashtra and require 1,500 kg per month of solvent-free lamination adhesive, ISO 9001 required.",
+    "expected": {
+      "city": "Nashik",
+      "state": "Maharashtra",
+      "has_need": true,
+      "has_offer": false,
+      "need_qty": 1500,
+      "need_cert": "ISO 9001"
+    }
+  },
+  {
+    "id": "i14",
+    "text": "Raipur Agro Mills offers sortex-cleaned besan and pulses, minimum order 1000 kg across Chhattisgarh and Madhya Pradesh.",
+    "expected": {
+      "city": "Raipur",
+      "state": "Chhattisgarh",
+      "has_need": false,
+      "has_offer": true
+    }
+  },
+  {
+    "id": "i15",
+    "text": "Auto parts shop in Aurangabad needs CNC turned shafts, 2,000 units per month, ISO 9001 required, delivery in Maharashtra.",
+    "expected": {
+      "city": "Aurangabad",
+      "state": "Maharashtra",
+      "has_need": true,
+      "has_offer": false,
+      "need_qty": 2000,
+      "need_cert": "ISO 9001"
+    }
+  },
+  {
+    "id": "i16",
+    "text": "We run a printing unit in Jaipur, Rajasthan and offer roll-form BOPP labels across Rajasthan and Delhi, minimum order 10k units.",
+    "expected": {
+      "city": "Jaipur",
+      "state": "Rajasthan",
+      "has_need": false,
+      "has_offer": true
+    }
+  },
+  {
+    "id": "i17",
+    "text": "Hyderabad FMCG distributor seeking packaged snack brands with FSSAI licence for Telangana.",
+    "expected": {
+      "city": "Hyderabad",
+      "state": "Telangana",
+      "has_need": true,
+      "has_offer": false,
+      "need_cert": "FSSAI"
+    }
+  },
+  {
+    "id": "i18",
+    "text": "Chennai exporter looking for 3PL warehousing in Tamil Nadu for 20,000 orders per month.",
+    "expected": {
+      "city": "Chennai",
+      "state": "Tamil Nadu",
+      "has_need": true,
+      "has_offer": false,
+      "need_qty": 20000
+    }
+  },
+  {
+    "id": "i19",
+    "text": "We are in Bengaluru, Karnataka offering manufacturing ERP and GST billing software across Pan India, Rs 15,000-35,000 per month.",
+    "expected": {
+      "city": "Bengaluru",
+      "state": "Karnataka",
+      "has_need": false,
+      "has_offer": true
+    }
+  },
+  {
+    "id": "i20",
+    "text": "D2C brand in Mumbai needs printed stand-up pouches, 25k per month, FSSAI compliant, budget Rs 2.5-4.5 per piece, delivery in Maharashtra.",
+    "expected": {
+      "city": "Mumbai",
+      "state": "Maharashtra",
+      "has_need": true,
+      "has_offer": false,
+      "need_qty": 25000,
+      "need_cert": "FSSAI"
+    }
+  }
+]

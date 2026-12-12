@@ -1,0 +1,196 @@
+[
+  {
+    "id": "q01",
+    "label": "Sharma Foods pouch procurement (starter)",
+    "company_id": "c001",
+    "direction": "need",
+    "item_id": "c001_n1",
+    "expected_top_ids": ["c002", "c009", "c010", "c011", "c012", "c013"],
+    "expected_rank_1": "c002",
+    "must_exclude_ids": ["c003", "c008", "c014", "c015", "c016", "c017"]
+  },
+  {
+    "id": "q02",
+    "label": "Sharma Foods spare snack capacity (starter)",
+    "company_id": "c001",
+    "direction": "offer",
+    "item_id": "c001_o1",
+    "expected_top_ids": ["c004", "c018", "c019", "c020"],
+    "expected_rank_1": "c004",
+    "must_exclude_ids": ["c003", "c008"]
+  },
+  {
+    "id": "q03",
+    "label": "Narmada Flexipack BOPP film supply (starter)",
+    "company_id": "c002",
+    "direction": "need",
+    "item_id": "c002_n1",
+    "expected_top_ids": ["c008"],
+    "expected_categories": ["plastic_films_raw"],
+    "must_exclude_ids": ["c003"]
+  },
+  {
+    "id": "q04",
+    "label": "Vindhya Logistics fleet tracking SaaS (starter)",
+    "company_id": "c005",
+    "direction": "need",
+    "item_id": "c005_n1",
+    "expected_top_ids": ["c006"],
+    "expected_categories": ["fleet_tracking_saas"],
+    "must_exclude_ids": ["c001", "c004"]
+  },
+  {
+    "id": "q05",
+    "label": "Malwa Crunch snack co-packing need (starter)",
+    "company_id": "c004",
+    "direction": "need",
+    "item_id": "c004_n1",
+    "expected_top_ids": ["c001"],
+    "expected_categories": ["contract_manufacturing_food"],
+    "must_exclude_ids": ["c003", "c007"]
+  },
+  {
+    "id": "q06",
+    "label": "Deccan Distributors FSSAI snack brands (starter)",
+    "company_id": "c007",
+    "direction": "need",
+    "item_id": "c007_n1",
+    "expected_top_ids": ["c001", "c022"],
+    "expected_categories": ["packaged_snacks_fmcg", "contract_manufacturing_food"],
+    "must_exclude_ids": ["c004"]
+  },
+  {
+    "id": "q07",
+    "label": "PolyFilm BOPP offer to film buyers",
+    "company_id": "c008",
+    "direction": "offer",
+    "item_id": "c008_o1",
+    "expected_top_ids": ["c002", "c010", "c015"],
+    "expected_categories": ["plastic_films_raw"],
+    "must_exclude_ids": []
+  },
+  {
+    "id": "q08",
+    "label": "Avantika Laminates solvent ink procurement",
+    "company_id": "c009",
+    "direction": "need",
+    "item_id": "c009_n1",
+    "expected_categories": ["chemicals_resins"],
+    "must_exclude_ids": ["c004"]
+  },
+  {
+    "id": "q09",
+    "label": "Sabarmati Flexo Packs metallised BOPP need",
+    "company_id": "c010",
+    "direction": "need",
+    "item_id": "c010_n1",
+    "expected_top_ids": ["c008"],
+    "expected_categories": ["plastic_films_raw"],
+    "must_exclude_ids": []
+  },
+  {
+    "id": "q10",
+    "label": "Sahyadri Flexible Pack corrugated carton need",
+    "company_id": "c012",
+    "direction": "need",
+    "item_id": "c012_n1",
+    "expected_categories": ["corrugated_cartons"],
+    "must_exclude_ids": ["c006"]
+  },
+  {
+    "id": "q11",
+    "label": "Vapi PolyPouches lamination adhesive need",
+    "company_id": "c011",
+    "direction": "need",
+    "item_id": "c011_n1",
+    "expected_categories": ["chemicals_resins"],
+    "must_exclude_ids": []
+  },
+  {
+    "id": "q12",
+    "label": "RouteGrid fleet tracking offer to logistics",
+    "company_id": "c006",
+    "direction": "offer",
+    "item_id": "c006_o1",
+    "expected_top_ids": ["c005"],
+    "expected_categories": ["fleet_tracking_saas"],
+    "must_exclude_ids": []
+  },
+  {
+    "id": "q13",
+    "label": "PolyFilm rooftop solar 500 kW EPC need",
+    "company_id": "c008",
+    "direction": "need",
+    "item_id": "c008_n1",
+    "expected_categories": ["solar_epc"],
+    "must_exclude_ids": ["c001", "c003"]
+  },
+  {
+    "id": "q14",
+    "label": "Vindhya Logistics PTL freight across MP/MH",
+    "company_id": "c005",
+    "direction": "offer",
+    "item_id": "c005_o1",
+    "expected_categories": ["ptl_freight"],
+    "must_exclude_ids": []
+  },
+  {
+    "id": "q15",
+    "label": "Satpura Munchies namkeen contract manufacturing",
+    "company_id": "c018",
+    "direction": "need",
+    "item_id": "c018_n1",
+    "expected_top_ids": ["c001"],
+    "expected_categories": ["contract_manufacturing_food"],
+    "must_exclude_ids": ["c004"]
+  },
+  {
+    "id": "q16",
+    "label": "Chhatisgarh GrainCo fried snack job work",
+    "company_id": "c019",
+    "direction": "need",
+    "item_id": "c019_n1",
+    "expected_top_ids": ["c001"],
+    "expected_categories": ["contract_manufacturing_food"],
+    "must_exclude_ids": []
+  },
+  {
+    "id": "q17",
+    "label": "Khandwa Harvest Foods snack co-packing",
+    "company_id": "c020",
+    "direction": "need",
+    "item_id": "c020_n1",
+    "expected_top_ids": ["c001"],
+    "expected_categories": ["contract_manufacturing_food"],
+    "must_exclude_ids": []
+  },
+  {
+    "id": "q18",
+    "label": "Bhopal PrintPack flexo ink procurement",
+    "company_id": "c014",
+    "direction": "need",
+    "item_id": "c014_n1",
+    "expected_categories": ["chemicals_resins"],
+    "must_exclude_ids": []
+  },
+  {
+    "id": "q19",
+    "label": "Coastal Pack printed pouches offer (TN/KA/KL)",
+    "company_id": "c003",
+    "direction": "offer",
+    "item_id": "c003_o1",
+    "expected_top_ids": ["c021"],
+    "expected_categories": ["flexible_packaging_pouches"],
+    "must_exclude_ids": ["c001"]
+  },
+  {
+    "id": "q20",
+    "label": "Deccan Distributors retail network offer",
+    "company_id": "c007",
+    "direction": "offer",
+    "item_id": "c007_o1",
+    "expected_top_ids": ["c022"],
+    "expected_categories": ["fmcg_distribution"],
+    "must_exclude_ids": []
+  }
+]

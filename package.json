@@ -1,0 +1,36 @@
+{
+  "name": "dealflow-ts-tech",
+  "version": "1.0.0",
+  "description": "DealFlow — Two-sided, explainable B2B matching platform for Indian MSMEs (HackNova 2026, Track 1, Team TS_Tech)",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "seed": "node server/data/seed.js",
+    "test": "node --test server/tests/*.test.js",
+    "eval": "node server/services/evaluation.js"
+  },
+  "keywords": [
+    "b2b",
+    "msme",
+    "matching",
+    "dealflow",
+    "hacknova"
+  ],
+  "author": "TS_Tech (Yatin Ghuriyani)",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "compression": "^1.7.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "mongoose": "^8.9.5",
+    "morgan": "^1.10.0",
+    "zod": "^3.24.2"
+  }
+}

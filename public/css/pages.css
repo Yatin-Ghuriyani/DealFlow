@@ -1,0 +1,385 @@
+/* Landing page (Marketeam structure in clean light DealFlow palette) */
+.landing-wrap {
+  min-height: 100vh;
+  background: radial-gradient(circle at 80% 25%, rgba(79, 70, 229, 0.03), transparent 55%), var(--bg);
+  padding: 20px;
+  display: flex;
+  justify-content: center;
+}
+
+.landing-frame {
+  width: 100%;
+  max-width: 1200px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-frame);
+  box-shadow: var(--shadow-card);
+  padding: 24px 36px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.landing-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.landing-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.landing-nav-links a {
+  color: var(--text);
+  font-weight: 500;
+  font-size: 0.94rem;
+}
+
+.landing-hero {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  gap: 40px;
+}
+
+.landing-h1 {
+  font-size: clamp(2.25rem, 4.4vw, 3.65rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  margin-bottom: 18px;
+}
+
+.landing-lead {
+  font-size: 1.08rem;
+  color: var(--text);
+  max-width: 52ch;
+  margin-bottom: 24px;
+}
+
+.landing-ctas {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.landing-live-counts {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.orbit-stage {
+  position: relative;
+  min-height: 400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.orbit-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(79, 70, 229, 0.16);
+  pointer-events: none;
+}
+
+.orbit-ring.r1 { width: 170px; height: 170px; }
+.orbit-ring.r2 { width: 270px; height: 270px; }
+.orbit-ring.r3 { width: 370px; height: 370px; animation: orbitSpin 42s linear infinite; }
+
+@keyframes orbitSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.orbit-center {
+  position: relative;
+  z-index: 2;
+  background: var(--ink);
+  color: #fff;
+  border-radius: var(--radius-card);
+  padding: 14px 18px;
+  text-align: center;
+  box-shadow: var(--shadow-card);
+}
+
+.orbit-chip {
+  position: absolute;
+  z-index: 3;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  padding: 10px 12px;
+  box-shadow: var(--shadow-card);
+  max-width: 200px;
+  font-size: 0.8rem;
+}
+
+.orbit-chip.c1 { top: 14px; left: 10px; }
+.orbit-chip.c2 { top: 28px; right: 6px; }
+.orbit-chip.c3 { bottom: 26px; left: 8px; }
+.orbit-chip.c4 { bottom: 16px; right: 10px; }
+
+.works-for-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 900px) {
+  .landing-frame { padding: 20px; }
+  .landing-hero { grid-template-columns: 1fr; }
+  .orbit-stage { min-height: 340px; }
+  .orbit-ring.r3 { width: 300px; height: 300px; }
+}
+
+/* Intake split view */
+.intake-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.span-preview {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  padding: 14px;
+  line-height: 1.75;
+  font-size: 0.94rem;
+}
+
+.hl-span {
+  padding: 2px 5px;
+  border-radius: 5px;
+  font-weight: 500;
+  display: inline;
+}
+
+.hl-need { background: var(--accent-soft); border-bottom: 2px solid var(--accent); color: var(--ink); }
+.hl-offer { background: var(--success-soft); border-bottom: 2px dashed var(--success); color: var(--ink); }
+.hl-cert { background: var(--warn-soft); border-bottom: 2px dotted var(--warn); color: var(--ink); }
+.hl-location { background: #E9EFFC; border-bottom: 2px solid #2B59C3; color: var(--ink); }
+.hl-company { background: var(--surface-2); border-bottom: 2px solid var(--ink); color: var(--ink); }
+
+.conf-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.conf-high { background: var(--success); }
+.conf-med { background: var(--warn); }
+.conf-low { background: var(--danger); }
+
+@media (max-width: 900px) {
+  .intake-grid { grid-template-columns: 1fr; }
+}
+
+/* Dashboard grid */
+.dash-top-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.stat-grid-2x2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+}
+
+.stat-icon-circle {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stat-value {
+  font-size: 1.7rem;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+
+.dash-bottom-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 1040px) {
+  .dash-top-grid, .dash-bottom-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Fenderr 3-pane Matches & Explore layout */
+.split-browser {
+  display: grid;
+  grid-template-columns: 370px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.match-list-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.match-row-card {
+  width: 100%;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 14px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color var(--ease), background var(--ease);
+}
+
+.match-row-card:hover {
+  border-color: var(--border-strong);
+}
+
+.match-row-card.selected {
+  border: 1.5px solid var(--accent);
+  background: #FAF9FF;
+}
+
+.match-row-card.excluded-card {
+  background: var(--surface);
+  border-style: dashed;
+}
+
+.facts-strip-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+}
+
+@media (max-width: 980px) {
+  .split-browser { grid-template-columns: 1fr; }
+  .facts-strip-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Pipeline Kanban */
+.kanban-board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(220px, 1fr));
+  gap: 14px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.kanban-col {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 360px;
+}
+
+.kanban-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 1px 2px rgba(11, 27, 58, 0.04);
+}
+
+.kanban-col.drag-over {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* Leadora Billing & Pricing */
+.billing-top-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+.pricing-tiers-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.tier-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: relative;
+}
+
+.tier-card.current {
+  border: 1.5px solid var(--success);
+}
+
+.billing-bottom-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 18px;
+}
+
+.payment-card-flat {
+  background: var(--ink);
+  color: #fff;
+  border-radius: var(--radius-card);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+@media (max-width: 900px) {
+  .billing-top-grid, .pricing-tiers-grid, .billing-bottom-grid {
+    grid-template-columns: 1fr;
+  }
+}
